@@ -199,19 +199,81 @@
 
 \section{Árvores binárias de busca e a necessidade de balanceamento}
 
-\pendente{explicar que o custo de busca e inserção numa árvore binária de busca é proporcional à altura; que, sem balanceamento, a altura pode chegar a $n - 1$ (ex.: inserção em ordem crescente gera uma lista encadeada) e as operações passam a $\Theta(n)$; e que árvores balanceadas garantem altura $O(\log n)$. Citar \cite{cormen2012}.}
+Uma árvore binária de busca organiza as chaves de forma que, para cada nó, todas as chaves da subárvore esquerda são menores que a chave do nó e todas as chaves da subárvore direita são maiores. Essa propriedade permite buscar uma chave descendo a partir da raiz e escolhendo, a cada nó, apenas uma das subárvores. A inserção segue o mesmo caminho até encontrar uma posição vazia. Assim, o custo da busca e da inserção é proporcional ao comprimento do caminho percorrido e, no pior caso, $O(h)$, em que $h$ é a altura da árvore \cite{cormen2012}.
+
+A altura, porém, depende da ordem em que as chaves são inseridas. Quando as chaves chegam em ordem aleatória, a altura esperada é $O(\log n)$ \cite{cormen2012}. Quando chegam em ordem crescente, cada nova chave é maior que todas as anteriores e é inserida sempre como filho direito do último nó. A árvore degenera em uma lista encadeada de altura $n - 1$, e cada operação passa a custar $\Theta(n)$. Construir a árvore com $n$ inserções custa então $\Theta(n^2)$, em vez de $\Theta(n \log n)$. A ordem decrescente produz o mesmo efeito, com a lista crescendo para a esquerda. Como entradas ordenadas ou quase ordenadas são comuns na prática, depender da ordem de chegada das chaves não é aceitável em aplicações que precisam de desempenho garantido.
+
+As árvores balanceadas resolvem esse problema reorganizando a estrutura durante as atualizações, de modo que a altura permaneça $O(\log n)$ para qualquer sequência de inserções. Essa reorganização é feita por \emph{rotações}, operações locais que alteram a forma da árvore em tempo $O(1)$ preservando a propriedade de busca \cite{cormen2012}. Em uma rotação à esquerda sobre um nó $x$ com filho direito $y$, $y$ passa a ocupar a posição de $x$, $x$ torna-se o filho esquerdo de $y$, e a antiga subárvore esquerda de $y$ passa a ser a subárvore direita de $x$. A rotação à direita é simétrica. As árvores AVL e Rubro-Negra, estudadas neste trabalho, usam rotações com critérios diferentes para decidir quando a árvore está desbalanceada.
 
 \section{Árvore AVL}
 
-\pendente{estratégia da AVL \cite{adelson1962}: altura armazenada em cada nó, fator de balanceamento em $\{-1, 0, 1\}$, rotações simples e duplas (casos LL, RR, LR e RL); balanceamento rígido; altura máxima de aproximadamente $1{,}44 \log_2 n$ \cite{knuth1998}.}
+A árvore AVL, proposta por \citeonline{adelson1962}, foi a primeira árvore binária de busca balanceada. Sua regra é que, em todo nó, as alturas das subárvores esquerda e direita diferem em no máximo 1. Para cada nó, define-se o \emph{fator de balanceamento} como a altura da subárvore esquerda menos a altura da subárvore direita, que deve pertencer a $\{-1, 0, 1\}$. Para calcular esse fator em tempo constante, cada nó armazena a altura da própria subárvore.
+
+Após inserir uma chave como em uma árvore binária de busca comum, as alturas são atualizadas no caminho de volta da nova folha até a raiz. Se algum nó passar a ter fator de balanceamento $+2$ ou $-2$, o balanceamento é restaurado no nó desbalanceado mais próximo da folha, por um de quatro casos, nomeados pelo caminho do nó desbalanceado até a chave inserida:
+
+\begin{alineas}
+    \item \textbf{LL} (esquerda--esquerda): a chave foi inserida na subárvore esquerda do filho esquerdo. Resolve-se com uma rotação simples à direita sobre o nó desbalanceado;
+    \item \textbf{RR} (direita--direita): caso simétrico, resolvido com uma rotação simples à esquerda;
+    \item \textbf{LR} (esquerda--direita): a chave foi inserida na subárvore direita do filho esquerdo. Resolve-se com uma rotação dupla: rotação à esquerda sobre o filho esquerdo, que transforma o caso em LL, seguida de rotação à direita sobre o nó desbalanceado;
+    \item \textbf{RL} (direita--esquerda): caso simétrico, resolvido com rotação à direita sobre o filho direito seguida de rotação à esquerda sobre o nó desbalanceado.
+\end{alineas}
+
+Na inserção, uma única correção, simples ou dupla, é suficiente: ela devolve à subárvore a altura que tinha antes da inserção, e os ancestrais não precisam de ajuste. Assim, cada inserção realiza no máximo duas rotações simples, embora a atualização das alturas percorra todo o caminho até a raiz. Na remoção, por outro lado, podem ser necessárias correções em vários níveis, até $O(\log n)$ \cite{knuth1998}.
+
+O critério da AVL é rígido. A árvore AVL de altura $h$ com o menor número de nós possível tem, como subárvores, uma árvore mínima de altura $h-1$ e outra de altura $h-2$. Esse número mínimo de nós cresce como os números de Fibonacci, o que leva ao limite da \autoref{eq:altura-avl} para uma árvore AVL com $n$ nós \cite{knuth1998}:
+
+\begin{equation}
+    \label{eq:altura-avl}
+    h < 1{,}4405 \log_2(n + 2) - 0{,}3277
+\end{equation}
+
+Ou seja, no pior caso, a altura de uma árvore AVL é cerca de 44\,\% maior que a altura mínima possível, $\lfloor \log_2 n \rfloor$.
 
 \section{Árvore Rubro-Negra}
 
-\pendente{estratégia da Rubro-Negra \cite{bayer1972,guibas1978}: as cinco propriedades, recoloração e rotações; casos de ajuste da inserção determinados pela cor do tio; balanceamento relaxado; altura máxima de $2 \log_2(n + 1)$ \cite{cormen2012}; no máximo duas rotações por inserção.}
+A árvore Rubro-Negra tem origem nas árvores B binárias simétricas de \citeonline{bayer1972} e recebeu a formulação com cores de \citeonline{guibas1978}. Cada nó armazena um bit de cor, vermelho ou preto, e as folhas são representadas por nós nulos (\texttt{NIL}), considerados pretos. A árvore deve satisfazer cinco propriedades \cite{cormen2012}:
+
+\begin{alineas}
+    \item todo nó é vermelho ou preto;
+    \item a raiz é preta;
+    \item toda folha (\texttt{NIL}) é preta;
+    \item se um nó é vermelho, seus dois filhos são pretos;
+    \item para cada nó, todos os caminhos simples do nó até as folhas descendentes contêm o mesmo número de nós pretos.
+\end{alineas}
+
+A quinta propriedade faz com que todos os caminhos da raiz até as folhas tenham o mesmo número de nós pretos, e a quarta impede dois nós vermelhos consecutivos. Por isso, nenhum caminho pode ter mais que o dobro do comprimento de outro, o que leva ao limite da \autoref{eq:altura-rb} para uma árvore Rubro-Negra com $n$ nós internos \cite{cormen2012}:
+
+\begin{equation}
+    \label{eq:altura-rb}
+    h \leq 2 \log_2(n + 1)
+\end{equation}
+
+A nova chave é inserida como em uma árvore binária de busca comum e colorida de vermelho. Isso preserva a quinta propriedade, mas pode violar a segunda, se o nó inserido for a raiz, ou a quarta, se o pai também for vermelho. A correção sobe pela árvore e, enquanto o pai do nó for vermelho, o caso aplicado é determinado pela cor do \emph{tio}, o irmão do pai \cite{cormen2012}:
+
+\begin{alineas}
+    \item \textbf{caso 1, tio vermelho}: o pai e o tio passam a pretos, o avô passa a vermelho, e a verificação continua a partir do avô. Não há rotação;
+    \item \textbf{caso 2, tio preto e nó ``interno''}: o nó é filho direito de um pai que é filho esquerdo, ou o simétrico. Uma rotação sobre o pai transforma a situação no caso 3;
+    \item \textbf{caso 3, tio preto e nó ``externo''}: o nó e o pai estão do mesmo lado. O pai passa a preto, o avô a vermelho, e uma rotação sobre o avô encerra a correção.
+\end{alineas}
+
+Ao final, a raiz é pintada de preto. Como os casos 2 e 3 terminam a correção, cada inserção realiza no máximo duas rotações. As recolorações do caso 1 podem subir até a raiz, mas são operações baratas, que não alteram a estrutura da árvore. Na remoção, são necessárias no máximo três rotações \cite{cormen2012}.
+
+O balanceamento da Rubro-Negra é, portanto, mais relaxado que o da AVL: o limite de altura é maior ($2 \log_2 n$ contra cerca de $1{,}44 \log_2 n$), mas a árvore tolera mais desequilíbrio antes de precisar de rotações, e parte dos ajustes é feita apenas por recoloração.
 
 \section{Objetivos e hipóteses}
 
-\pendente{objetivo do trabalho (implementar em C e comparar experimentalmente) e o que se espera observar segundo a teoria: AVL mais baixa e potencialmente mais rápida nas buscas; Rubro-Negra com menos rotações e potencialmente mais rápida na construção; tempo de construção proporcional a $n \log n$; altura proporcional a $\log_2 n$ dentro dos limites de cada árvore.}
+O objetivo deste trabalho foi implementar as árvores AVL e Rubro-Negra na linguagem C, com as operações de inserção, busca, cálculo da altura, contagem de rotações e validação das propriedades estruturais, e compará-las experimentalmente. As duas árvores foram construídas com as mesmas chaves, em dez tamanhos de entrada entre \num{1000} e \num{1000000} chaves e em três cenários (inserção crescente, decrescente e aleatória), com 50 repetições por combinação. Em cada repetição foram medidos o tempo de construção, o tempo de $n$ buscas, a altura final e o número de rotações.
+
+Com base na teoria, esperava-se observar que:
+
+\begin{alineas}
+    \item as duas árvores mantêm altura logarítmica em todos os cenários, inclusive nas inserções crescente e decrescente, que degeneram uma árvore binária de busca sem balanceamento;
+    \item a altura da AVL é menor ou igual à da Rubro-Negra, e as alturas de ambas respeitam os limites das equações \ref{eq:altura-avl} e \ref{eq:altura-rb}, de modo que o coeficiente $a$ do ajuste $h(n) = a \log_2 n + b$ fique abaixo de aproximadamente 1,44 na AVL e de 2 na Rubro-Negra;
+    \item por ser mais baixa, a AVL é igual ou mais rápida nas buscas, já que cada busca percorre no máximo $h + 1$ nós;
+    \item por tolerar mais desequilíbrio, a Rubro-Negra realiza menos rotações durante a construção, o que pode torná-la mais rápida na construção;
+    \item o tempo de construção cresce proporcionalmente a $n \log n$ nas duas árvores, pois a $i$-ésima inserção custa $O(\log i)$ e $\sum_{i=1}^{n} \log i = \log(n!) = \Theta(n \log n)$;
+    \item nos cenários crescente e decrescente, a altura e o número de rotações são idênticos em todas as repetições, pois a entrada é sempre a mesma e os algoritmos são determinísticos.
+\end{alineas}
 
 O \autoref{cap:metodologia} descreve o ambiente e o procedimento experimental. O \autoref{cap:resultados} apresenta os dados coletados, sem interpretação. O \autoref{cap:analise} interpreta os resultados à luz da teoria, incluindo a regressão, e o \autoref{cap:conclusao} sintetiza as conclusões.
 

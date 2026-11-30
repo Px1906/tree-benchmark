@@ -176,3 +176,49 @@ Registrei este prompt no docs/prompts\_ia.md e recompilei o relatório sem erros
 \textbf{Arquivos afetados:} \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}, \texttt{docs/\allowbreak{}relatorio.\allowbreak{}pdf}
 
 \textbf{Commit:} nenhum
+
+\bigskip\hrule\bigskip
+
+\section{Prompt 4}
+
+\begin{itemize}
+\item \textbf{Data}: 2026-11-30
+\item \textbf{Ferramenta / modelo}: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (\texttt{claude-\allowbreak{}opus-\allowbreak{}5-\allowbreak{}5})
+\end{itemize}
+
+\subsection{Prompt}
+
+\begin{quote}
+Escreva os assuntos pendentes na introdução
+\end{quote}
+
+\subsection{Resposta da IA (na íntegra)}
+
+Escrevi as quatro seções da Introdução em docs/relatorio.tex. O relatório compila sem erros. Não fiz commit.
+
+\begin{itemize}
+\item \textbf{1.1 Árvores binárias de busca e balanceamento}: explica o custo \$O(h)\$, a degeneração em lista com inserção crescente ou decrescente (\$h = n - 1\$, construção em \$\textbackslash{}Theta(n\textasciicircum{}2)\$) e como as rotações funcionam.
+\item \textbf{1.2 AVL}: fator de balanceamento, os casos LL, RR, LR e RL com a rotação de cada um, e por que a inserção faz no máximo uma correção (até 2 rotações). Termina com o limite de altura \$h \textless{} 1\{,\}4405 \textbackslash{}log\_2(n+2) - 0\{,\}3277\$ (Equação 1.1, Knuth).
+\item \textbf{1.3 Rubro-Negra}: as cinco propriedades, o limite \$h \textbackslash{}leq 2\textbackslash{}log\_2(n+1)\$ (Equação 1.2, Cormen) e os três casos da correção da inserção, decididos pela cor do tio. Também diz que cada inserção faz no máximo 2 rotações e cada remoção no máximo 3.
+\item \textbf{1.4 Objetivos e hipóteses}: seis hipóteses que o capítulo de Análise pode confirmar ou refutar uma a uma. Elas cobrem altura logarítmica, AVL mais baixa, AVL mais rápida na busca, Rubro-Negra com menos rotações, construção em \$\textbackslash{}Theta(n \textbackslash{}log n)\$ (pela soma \$\textbackslash{}log n!\$) e o determinismo nos cenários crescente e decrescente.
+\end{itemize}
+
+Antes de entregar, confira três pontos:
+
+\begin{itemize}
+\item \textbf{Definição de altura.} Usei a convenção do Cormen, em que a altura é contada em arestas, então uma lista com \$n\$ nós tem altura \$n - 1\$. Se a sua \texttt{avl\_\allowbreak{}altura} contar nós, ajuste o texto ou a função, e diga qual convenção usou na Metodologia.
+\item \textbf{Nomes dos casos da Rubro-Negra.} "Caso 1, 2 e 3" segue a numeração do Cormen. Se o seu código numerar ou nomear os casos de outra forma, alinhe os dois, porque o professor vai pedir para mostrar no código.
+\item \textbf{Arguição.} Esse texto agora é parte do seu trabalho. Vale reler e conseguir explicar, por exemplo, por que uma única correção basta na inserção da AVL e por que o tio decide o caso na Rubro-Negra.
+\end{itemize}
+
+\subsection{Ações executadas}
+
+\begin{itemize}
+\item Substituiu os quatro marcadores \texttt{\textbackslash{}pendente} da Introdução em \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex} por texto, com citações a Cormen et al. (2012), Knuth (1998), Adelson-Velsky e Landis (1962), Bayer (1972) e Guibas e Sedgewick (1978), e com as equações rotuladas \texttt{eq:altura-\allowbreak{}avl} e \texttt{eq:altura-\allowbreak{}rb}.
+\item Compilou o relatório com \texttt{make relatorio} e conferiu visualmente as páginas da Introdução.
+\item Registrou este prompt.
+\end{itemize}
+
+\textbf{Arquivos afetados:} \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}, \texttt{docs/\allowbreak{}relatorio.\allowbreak{}pdf}
+
+\textbf{Commit:} nenhum

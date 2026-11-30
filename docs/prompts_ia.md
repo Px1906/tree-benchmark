@@ -159,3 +159,39 @@ Registrei este prompt no docs/prompts_ia.md e recompilei o relatório sem erros.
 **Arquivos afetados:** `docs/relatorio.tex`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`, `docs/relatorio.pdf`
 
 **Commit:** nenhum
+
+---
+
+## Prompt 4
+
+- **Data**: 2026-11-30
+- **Ferramenta / modelo**: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (`claude-opus-5-5`)
+
+### Prompt
+
+> Escreva os assuntos pendentes na introdução
+
+### Resposta da IA (na íntegra)
+
+Escrevi as quatro seções da Introdução em docs/relatorio.tex. O relatório compila sem erros. Não fiz commit.
+
+- **1.1 Árvores binárias de busca e balanceamento**: explica o custo $O(h)$, a degeneração em lista com inserção crescente ou decrescente ($h = n - 1$, construção em $\Theta(n^2)$) e como as rotações funcionam.
+- **1.2 AVL**: fator de balanceamento, os casos LL, RR, LR e RL com a rotação de cada um, e por que a inserção faz no máximo uma correção (até 2 rotações). Termina com o limite de altura $h < 1{,}4405 \log_2(n+2) - 0{,}3277$ (Equação 1.1, Knuth).
+- **1.3 Rubro-Negra**: as cinco propriedades, o limite $h \leq 2\log_2(n+1)$ (Equação 1.2, Cormen) e os três casos da correção da inserção, decididos pela cor do tio. Também diz que cada inserção faz no máximo 2 rotações e cada remoção no máximo 3.
+- **1.4 Objetivos e hipóteses**: seis hipóteses que o capítulo de Análise pode confirmar ou refutar uma a uma. Elas cobrem altura logarítmica, AVL mais baixa, AVL mais rápida na busca, Rubro-Negra com menos rotações, construção em $\Theta(n \log n)$ (pela soma $\log n!$) e o determinismo nos cenários crescente e decrescente.
+
+Antes de entregar, confira três pontos:
+
+- **Definição de altura.** Usei a convenção do Cormen, em que a altura é contada em arestas, então uma lista com $n$ nós tem altura $n - 1$. Se a sua `avl_altura` contar nós, ajuste o texto ou a função, e diga qual convenção usou na Metodologia.
+- **Nomes dos casos da Rubro-Negra.** "Caso 1, 2 e 3" segue a numeração do Cormen. Se o seu código numerar ou nomear os casos de outra forma, alinhe os dois, porque o professor vai pedir para mostrar no código.
+- **Arguição.** Esse texto agora é parte do seu trabalho. Vale reler e conseguir explicar, por exemplo, por que uma única correção basta na inserção da AVL e por que o tio decide o caso na Rubro-Negra.
+
+### Ações executadas
+
+- Substituiu os quatro marcadores `\pendente` da Introdução em `docs/relatorio.tex` por texto, com citações a Cormen et al. (2012), Knuth (1998), Adelson-Velsky e Landis (1962), Bayer (1972) e Guibas e Sedgewick (1978), e com as equações rotuladas `eq:altura-avl` e `eq:altura-rb`.
+- Compilou o relatório com `make relatorio` e conferiu visualmente as páginas da Introdução.
+- Registrou este prompt.
+
+**Arquivos afetados:** `docs/relatorio.tex`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`, `docs/relatorio.pdf`
+
+**Commit:** nenhum
