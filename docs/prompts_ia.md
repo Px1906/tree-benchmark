@@ -195,3 +195,56 @@ Antes de entregar, confira três pontos:
 **Arquivos afetados:** `docs/relatorio.tex`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`, `docs/relatorio.pdf`
 
 **Commit:** nenhum
+
+---
+
+## Prompt 5
+
+- **Data**: 2026-11-30
+- **Ferramenta / modelo**: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (`claude-opus-5-5`)
+
+### Prompt
+
+> com base na pasta codigo-fonte, faça a aplicação do codigos da AVL e da Rubro Negra no tree-benchmark seguindo os critérios disponíveis no enunciado
+
+### Resposta da IA (na íntegra)
+
+Implementei a AVL e a Rubro-Negra em avl.c e rb.c. Os headers e o main.c não foram alterados. O projeto compila com `make` sem warnings, e não fiz commit.
+
+A pasta `~/condigo-fonte` só tem uma árvore binária de busca, sem código de AVL nem de Rubro-Negra. Usei essa BST como base de estilo: inserção recursiva que devolve a nova raiz da subárvore e busca iterativa, como a `search_iteractive`.
+
+**AVL (avl.c)**
+- A inserção é recursiva. No caminho de volta, atualiza a altura de cada nó e chama `balancear()`. É nessa função que ficam os casos LL, RR, LR e RL, cada um com um comentário dizendo quando ocorre.
+- O contador soma 1 em cada rotação simples. A rotação dupla chama duas simples, então conta como duas.
+- A validação confere, nesta ordem: a propriedade de BST pelos limites herdados dos ancestrais, a altura armazenada contra a altura real e o fator de balanceamento entre −1 e 1.
+- A altura é lida da raiz, em O(1).
+
+**Rubro-Negra (rb.c)**
+- Segue o Cormen, com ponteiro para o pai e sem sentinela: as folhas NIL são NULL e contam como pretas.
+- O ajuste da inserção tem os casos 1, 2 e 3 decididos pelo tio, com a mesma numeração da Introdução do relatório.
+- A validação confere a propriedade de BST, a consistência dos ponteiros `pai` e as cinco propriedades. A propriedade 5 é verificada comparando a altura negra das duas subárvores.
+- A altura é calculada percorrendo a árvore, em O(n), já que o nó não guarda altura. Ela só deve ser chamada fora da medição de tempo.
+
+**Remoção (bônus):** implementei nas duas árvores. Na Rubro-Negra, os casos 1 a 4 são decididos pelo irmão.
+
+**Altura:** contei em arestas (folha = 0, árvore vazia = −1), a mesma convenção da Introdução.
+
+**Testes:** escrevi um programa de teste no scratchpad, fora do projeto. Ele rodou os três cenários com n de 0 a 1.000.000. Para n ≤ 1.000, validou as árvores depois de cada inserção e de cada remoção. Também conferiu todas as buscas e a remoção de todas as chaves em ordem aleatória até a árvore ficar vazia, e verificou que a validação detecta árvores corrompidas. Não houve nenhuma falha. Com n = 1.000.000 em ordem aleatória, as duas árvores ficaram com altura 23, e foram 696.296 rotações na AVL contra 580.851 na Rubro-Negra. No cenário crescente, as alturas foram 19 na AVL e 36 na Rubro-Negra.
+
+**Falta fazer:**
+- O main.c continua com o TODO do benchmark: gerar as chaves, medir com `clock_gettime()` e gravar os CSVs. Posso fazer isso a seguir, se quiser.
+- O CLAUDE.md diz que o código das árvores é de autoria do aluno. Este código agora vem da IA e está registrado no apêndice. Vale estudá-lo antes da arguição, principalmente `balancear()` em avl.c e `corrigir_insercao()` em rb.c, porque o professor vai pedir para mostrar os casos no código.
+
+Registrei este prompt em docs/prompts_ia.md e regenerei o apêndice.
+
+### Ações executadas
+
+- Leu `~/condigo-fonte` (só contém uma BST: `bst.c`, `bst.h`, `main.c`), o enunciado (`enunciado-arvore-av3.pdf`), os headers e stubs do projeto e as convenções de altura e de numeração de casos em `docs/relatorio.tex`.
+- Implementou `avl.c` (inserção, busca, altura, rotações, validação e remoção) e `rb.c` (idem, com ajuste da inserção e da remoção).
+- Compilou e executou um programa de teste no scratchpad (fora do repositório) cobrindo os três cenários, n de 0 a 1.000.000, buscas, remoções e detecção de árvores corrompidas: 0 falhas.
+- Converteu os diagramas das rotações para comentários `/* */` para eliminar o warning `-Wcomment` e recompilou com `make`.
+- Registrou este prompt e regenerou o apêndice com `python3 docs/gerar_apendice_ia.py`.
+
+**Arquivos afetados:** `avl.c`, `rb.c`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`
+
+**Commit:** nenhum
