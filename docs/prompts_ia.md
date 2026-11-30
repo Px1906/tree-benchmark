@@ -119,3 +119,43 @@ O PDF chama essa parte de "apêndice", e não de "anexo". Pela ABNT, anexo é ma
 **Arquivos afetados:** `docs/relatorio.tex`, `docs/referencias.bib`, `docs/abntex2-alf.bst`, `docs/gerar_apendice_ia.py`, `docs/recursos/prompts_ia.tex`, `docs/relatorio.pdf`, `docs/prompts_ia.md`, `CLAUDE.md`, `Makefile`, `README.md`
 
 **Commit:** nenhum (alterações deixadas para revisão do aluno)
+
+---
+
+## Prompt 3
+
+- **Data**: 2026-11-30
+- **Ferramenta / modelo**: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (`claude-opus-5-5`)
+
+### Prompt
+
+> Nome do dispositivo	pc-sergio
+> Processador	12th Gen Intel(R) Core(TM) i5-12400 (2.50 GHz)
+> RAM instalada	2x16 GB 3200MHz (utilizável: 31,8 GB)
+> Placa gráfica	NVIDIA GeForce RTX 5060 Ti (16 GB)
+> Armazenamento	750 GB NVMe de 2,04 TB usados
+> Tipo de sistema	Sistema operacional de 64 bits, processador baseado em x64
+>
+> Essas são as especificações do meu computador
+
+### Resposta da IA (na íntegra)
+
+Preenchi o quadro de ambiente da Metodologia (docs/relatorio.tex) e não há mais nenhum pendente nele:
+
+- **Processador**: i5-12400 a 2,5 GHz, 6 núcleos e 12 threads, cache L2 de 7,5 MiB e L3 de 18 MiB. Núcleos e caches vieram do `lscpu`.
+- **Memória**: 32 GB (2 × 16 GB a 3200 MHz, 31,8 GB utilizáveis), dos quais 15 GiB ficam disponíveis para o WSL 2. Esse último valor veio do `free`.
+- **Sistema hospedeiro**: Windows 11 de 64 bits, versão 10.0.26300.9974. Li a versão com `cmd.exe /c ver`, porque ela não estava na sua lista.
+
+Deixei de fora a placa de vídeo e o armazenamento, porque o experimento não usa GPU nem disco durante a medição. Se quiser, dá para citar no texto.
+
+Registrei este prompt no docs/prompts_ia.md e recompilei o relatório sem erros. Não fiz commit.
+
+### Ações executadas
+
+- Leu núcleos, threads e caches com `lscpu` e a versão do Windows com `cmd.exe /c ver`.
+- Preencheu as linhas "Processador", "Memória RAM" e "Sistema hospedeiro" do quadro de ambiente em `docs/relatorio.tex`.
+- Registrou este prompt e recompilou o relatório com `make relatorio`.
+
+**Arquivos afetados:** `docs/relatorio.tex`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`, `docs/relatorio.pdf`
+
+**Commit:** nenhum

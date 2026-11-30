@@ -128,3 +128,51 @@ O PDF chama essa parte de "apêndice", e não de "anexo". Pela ABNT, anexo é ma
 \textbf{Arquivos afetados:} \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex}, \texttt{docs/\allowbreak{}referencias.\allowbreak{}bib}, \texttt{docs/\allowbreak{}abntex2-\allowbreak{}alf.\allowbreak{}bst}, \texttt{docs/\allowbreak{}gerar\_\allowbreak{}apendice\_\allowbreak{}ia.\allowbreak{}py}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}, \texttt{docs/\allowbreak{}relatorio.\allowbreak{}pdf}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{CLAUDE.\allowbreak{}md}, \texttt{Makefile}, \texttt{README.\allowbreak{}md}
 
 \textbf{Commit:} nenhum (alterações deixadas para revisão do aluno)
+
+\bigskip\hrule\bigskip
+
+\section{Prompt 3}
+
+\begin{itemize}
+\item \textbf{Data}: 2026-11-30
+\item \textbf{Ferramenta / modelo}: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (\texttt{claude-\allowbreak{}opus-\allowbreak{}5-\allowbreak{}5})
+\end{itemize}
+
+\subsection{Prompt}
+
+\begin{quote}
+Nome do dispositivo	pc-sergio
+Processador	12th Gen Intel(R) Core(TM) i5-12400 (2.50 GHz)
+RAM instalada	2x16 GB 3200MHz (utilizável: 31,8 GB)
+Placa gráfica	NVIDIA GeForce RTX 5060 Ti (16 GB)
+Armazenamento	750 GB NVMe de 2,04 TB usados
+Tipo de sistema	Sistema operacional de 64 bits, processador baseado em x64
+
+Essas são as especificações do meu computador
+\end{quote}
+
+\subsection{Resposta da IA (na íntegra)}
+
+Preenchi o quadro de ambiente da Metodologia (docs/relatorio.tex) e não há mais nenhum pendente nele:
+
+\begin{itemize}
+\item \textbf{Processador}: i5-12400 a 2,5 GHz, 6 núcleos e 12 threads, cache L2 de 7,5 MiB e L3 de 18 MiB. Núcleos e caches vieram do \texttt{lscpu}.
+\item \textbf{Memória}: 32 GB (2 $\times$ 16 GB a 3200 MHz, 31,8 GB utilizáveis), dos quais 15 GiB ficam disponíveis para o WSL 2. Esse último valor veio do \texttt{free}.
+\item \textbf{Sistema hospedeiro}: Windows 11 de 64 bits, versão 10.0.26300.9974. Li a versão com \texttt{cmd.\allowbreak{}exe /\allowbreak{}c ver}, porque ela não estava na sua lista.
+\end{itemize}
+
+Deixei de fora a placa de vídeo e o armazenamento, porque o experimento não usa GPU nem disco durante a medição. Se quiser, dá para citar no texto.
+
+Registrei este prompt no docs/prompts\_ia.md e recompilei o relatório sem erros. Não fiz commit.
+
+\subsection{Ações executadas}
+
+\begin{itemize}
+\item Leu núcleos, threads e caches com \texttt{lscpu} e a versão do Windows com \texttt{cmd.\allowbreak{}exe /\allowbreak{}c ver}.
+\item Preencheu as linhas "Processador", "Memória RAM" e "Sistema hospedeiro" do quadro de ambiente em \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex}.
+\item Registrou este prompt e recompilou o relatório com \texttt{make relatorio}.
+\end{itemize}
+
+\textbf{Arquivos afetados:} \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}, \texttt{docs/\allowbreak{}relatorio.\allowbreak{}pdf}
+
+\textbf{Commit:} nenhum
