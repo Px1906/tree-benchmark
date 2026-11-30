@@ -287,3 +287,112 @@ Registrei este prompt em docs/prompts\_ia.md e regenerei o apêndice.
 \textbf{Arquivos afetados:} \texttt{avl.\allowbreak{}c}, \texttt{rb.\allowbreak{}c}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}
 
 \textbf{Commit:} nenhum
+
+\bigskip\hrule\bigskip
+
+\section{Prompt 6}
+
+\begin{itemize}
+\item \textbf{Data}: 2026-11-30
+\item \textbf{Ferramenta / modelo}: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (\texttt{claude-\allowbreak{}opus-\allowbreak{}5-\allowbreak{}5})
+\end{itemize}
+
+\subsection{Prompt}
+
+\begin{quote}
+Agora monte o main para gerar os dados
+\end{quote}
+
+\subsection{Resposta da IA (na íntegra)}
+
+Montei o \texttt{main.\allowbreak{}c}. Compila com \texttt{make} sem warnings. Não rodei o benchmark completo e não fiz commit.
+
+\textbf{O que ele faz}, para cada cenário $\times$ n $\times$ repetição (50):
+\begin{itemize}
+\item Gera o vetor de chaves: crescente, decrescente ou permutação aleatória de 1..n (Fisher-Yates, nova a cada repetição).
+\item Gera n buscas de chaves existentes, sorteadas com reposição, e uma permutação aleatória para a remoção (bônus).
+\item Roda as duas árvores com \textbf{os mesmos vetores}. A ordem AVL/RB alterna a cada repetição, para que nenhuma seja favorecida por cache ou pelo estado do alocador.
+\item Mede com \texttt{clock\_\allowbreak{}gettime(CLOCK\_\allowbreak{}MONOTONIC)} o tempo de construção, o tempo de busca e o tempo de remoção de todas as chaves. Registra a altura e as rotações após a construção, e as rotações da remoção à parte.
+\item Valida fora da medição: após a construção, na metade das remoções (o cronômetro é pausado) e no final, quando confere que a árvore ficou vazia. Também confere se todas as buscas encontraram a chave. Se algo falhar, o programa para com uma mensagem de erro.
+\end{itemize}
+
+\textbf{Saída:} \texttt{resultados/\allowbreak{}\textless{}arvore\textgreater{}/\allowbreak{}\textless{}cenario\textgreater{}/\allowbreak{}\textless{}n\textgreater{}.\allowbreak{}csv}, no mesmo padrão do sorting-benchmark, com uma linha por repetição:
+
+{\footnotesize\begin{verbatim}
+arvore,cenario,n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes,tempo_rem
+ocao_s,rotacoes_remocao
+\end{verbatim}
+}
+
+\textbf{Aleatoriedade:} usei um gerador próprio (SplitMix64) em vez do \texttt{rand()}, com semente fixa por cenário, n e repetição. Os dados ficam reprodutíveis, e o sorteio não tem viés de módulo.
+
+\textbf{Configuração:} o bloco do topo continua igual, e acrescentei \texttt{MEDIR\_\allowbreak{}REMOCAO} (1 = mede a remoção bônus).
+
+\textbf{Teste:} rodei uma cópia no scratchpad com n $\in$ \{1.000, 10.000, 100.000, 1.000.000\} e 3 repetições. Todas as validações passaram e levou 20 s. Em n = 1.000.000 aleatório, a AVL fez cerca de 698 mil rotações na construção e a RB cerca de 583 mil, ambas com altura 23 ou 24. Pelo tempo do teste, o benchmark completo deve levar uns 10 minutos.
+
+Também documentei o formato do CSV e as medições de remoção no README.
+
+\textbf{Próximo passo:} rode \texttt{make \&\& .\allowbreak{}/\allowbreak{}main} com a máquina o mais ociosa possível. Depois disso, o \texttt{analise.\allowbreak{}py} pode ser escrito em cima desses CSVs.
+
+Registrei este prompt em docs/prompts\_ia.md e regenerei o apêndice.
+
+\subsection{Ações executadas}
+
+\begin{itemize}
+\item Leu \texttt{main.\allowbreak{}c}, \texttt{avl.\allowbreak{}h}, \texttt{rb.\allowbreak{}h}, \texttt{analise.\allowbreak{}py}, \texttt{README.\allowbreak{}md}, \texttt{Makefile}, o enunciado (\texttt{enunciado-\allowbreak{}arvore-\allowbreak{}av3.\allowbreak{}pdf}) e o \texttt{main.\allowbreak{}c} do \texttt{\textasciitilde{}/\allowbreak{}sorting-\allowbreak{}benchmark} como referência de estilo.
+\item Reescreveu \texttt{main.\allowbreak{}c}: interface comum às duas árvores, gerador SplitMix64, geração das chaves, buscas e ordem de remoção, medição com \texttt{clock\_\allowbreak{}gettime()}, validação fora da medição e gravação dos CSVs.
+\item Compilou com \texttt{make} (sem warnings) e executou uma cópia reduzida no scratchpad (4 tamanhos, 3 repetições): todas as validações passaram.
+\item Atualizou \texttt{README.\allowbreak{}md} com o formato dos CSVs e as medições de remoção.
+\item Registrou este prompt e regenerou o apêndice com \texttt{python3 docs/\allowbreak{}gerar\_\allowbreak{}apendice\_\allowbreak{}ia.\allowbreak{}py}.
+\end{itemize}
+
+\textbf{Arquivos afetados:} \texttt{main.\allowbreak{}c}, \texttt{README.\allowbreak{}md}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}
+
+\textbf{Commit:} nenhum
+
+\bigskip\hrule\bigskip
+
+\section{Prompt 7}
+
+\begin{itemize}
+\item \textbf{Data}: 2026-11-30
+\item \textbf{Ferramenta / modelo}: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (\texttt{claude-\allowbreak{}opus-\allowbreak{}5-\allowbreak{}5})
+\end{itemize}
+
+\subsection{Prompt}
+
+\begin{quote}
+Use o rand e o uso de seeds do mesmo jeito do sorting benchmark
+\end{quote}
+
+\subsection{Resposta da IA (na íntegra)}
+
+Troquei o SplitMix64 por \texttt{rand()}, como no sorting-benchmark. O \texttt{make} compila sem warnings, e não fiz commit.
+
+\begin{itemize}
+\item \textbf{Semente:} \texttt{srand(j + 1)} no início de cada repetição. As duas árvores recebem os mesmos vetores, e cada repetição gera um vetor aleatório diferente.
+\item \textbf{Permutação aleatória:} o Fisher-Yates usa \texttt{rand() \% (k + 1)}.
+\item \textbf{Buscas:} \texttt{rand() \% n + 1}.
+\item Removi o gerador próprio e o \texttt{\#include \textless{}stdint.\allowbreak{}h\textgreater{}}, e ajustei a frase do README que citava o SplitMix64.
+\end{itemize}
+
+Ficou uma diferença em relação ao sorting-benchmark: lá a semente só importava no cenário aleatório. Aqui, com \texttt{srand(j + 1)}, a semente é a mesma para todos os n. Por exemplo, a repetição 1 de n = 1.000 e a de n = 1.000.000 partem da mesma sequência do \texttt{rand()}. Os vetores continuam diferentes, porque o tamanho muda, e isso não fere o enunciado.
+
+O \texttt{rand() \% k} tem um viés de módulo, mas aqui ele é desprezível. Na glibc, \texttt{RAND\_\allowbreak{}MAX} = 2³¹ $-$ 1, e com n $\leq$ 10? o viés fica abaixo de 0,05\%.
+
+Repeti o teste reduzido no scratchpad (n até 1.000.000, 3 repetições) e todas as validações passaram.
+
+Registrei este prompt em docs/prompts\_ia.md e regenerei o apêndice.
+
+\subsection{Ações executadas}
+
+\begin{itemize}
+\item Removeu de \texttt{main.\allowbreak{}c} o gerador SplitMix64 (\texttt{semear}, \texttt{proximo}, \texttt{sortear}) e o \texttt{\#include \textless{}stdint.\allowbreak{}h\textgreater{}}. Passou a usar \texttt{rand()} na permutação e nas buscas e \texttt{srand(j + 1)} a cada repetição.
+\item Recompilou com \texttt{make} (sem warnings) e repetiu o teste reduzido no scratchpad (4 tamanhos, 3 repetições): todas as validações passaram.
+\item Atualizou a descrição da geração aleatória no \texttt{README.\allowbreak{}md}.
+\item Registrou este prompt e regenerou o apêndice com \texttt{python3 docs/\allowbreak{}gerar\_\allowbreak{}apendice\_\allowbreak{}ia.\allowbreak{}py}.
+\end{itemize}
+
+\textbf{Arquivos afetados:} \texttt{main.\allowbreak{}c}, \texttt{README.\allowbreak{}md}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}
+
+\textbf{Commit:} nenhum

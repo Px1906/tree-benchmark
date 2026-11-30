@@ -248,3 +248,94 @@ Registrei este prompt em docs/prompts_ia.md e regenerei o apêndice.
 **Arquivos afetados:** `avl.c`, `rb.c`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`
 
 **Commit:** nenhum
+
+---
+
+## Prompt 6
+
+- **Data**: 2026-11-30
+- **Ferramenta / modelo**: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (`claude-opus-5-5`)
+
+### Prompt
+
+> Agora monte o main para gerar os dados
+
+### Resposta da IA (na íntegra)
+
+Montei o `main.c`. Compila com `make` sem warnings. Não rodei o benchmark completo e não fiz commit.
+
+**O que ele faz**, para cada cenário × n × repetição (50):
+- Gera o vetor de chaves: crescente, decrescente ou permutação aleatória de 1..n (Fisher-Yates, nova a cada repetição).
+- Gera n buscas de chaves existentes, sorteadas com reposição, e uma permutação aleatória para a remoção (bônus).
+- Roda as duas árvores com **os mesmos vetores**. A ordem AVL/RB alterna a cada repetição, para que nenhuma seja favorecida por cache ou pelo estado do alocador.
+- Mede com `clock_gettime(CLOCK_MONOTONIC)` o tempo de construção, o tempo de busca e o tempo de remoção de todas as chaves. Registra a altura e as rotações após a construção, e as rotações da remoção à parte.
+- Valida fora da medição: após a construção, na metade das remoções (o cronômetro é pausado) e no final, quando confere que a árvore ficou vazia. Também confere se todas as buscas encontraram a chave. Se algo falhar, o programa para com uma mensagem de erro.
+
+**Saída:** `resultados/<arvore>/<cenario>/<n>.csv`, no mesmo padrão do sorting-benchmark, com uma linha por repetição:
+
+```
+arvore,cenario,n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes,tempo_remocao_s,rotacoes_remocao
+```
+
+**Aleatoriedade:** usei um gerador próprio (SplitMix64) em vez do `rand()`, com semente fixa por cenário, n e repetição. Os dados ficam reprodutíveis, e o sorteio não tem viés de módulo.
+
+**Configuração:** o bloco do topo continua igual, e acrescentei `MEDIR_REMOCAO` (1 = mede a remoção bônus).
+
+**Teste:** rodei uma cópia no scratchpad com n ∈ {1.000, 10.000, 100.000, 1.000.000} e 3 repetições. Todas as validações passaram e levou 20 s. Em n = 1.000.000 aleatório, a AVL fez cerca de 698 mil rotações na construção e a RB cerca de 583 mil, ambas com altura 23 ou 24. Pelo tempo do teste, o benchmark completo deve levar uns 10 minutos.
+
+Também documentei o formato do CSV e as medições de remoção no README.
+
+**Próximo passo:** rode `make && ./main` com a máquina o mais ociosa possível. Depois disso, o `analise.py` pode ser escrito em cima desses CSVs.
+
+Registrei este prompt em docs/prompts_ia.md e regenerei o apêndice.
+
+### Ações executadas
+
+- Leu `main.c`, `avl.h`, `rb.h`, `analise.py`, `README.md`, `Makefile`, o enunciado (`enunciado-arvore-av3.pdf`) e o `main.c` do `~/sorting-benchmark` como referência de estilo.
+- Reescreveu `main.c`: interface comum às duas árvores, gerador SplitMix64, geração das chaves, buscas e ordem de remoção, medição com `clock_gettime()`, validação fora da medição e gravação dos CSVs.
+- Compilou com `make` (sem warnings) e executou uma cópia reduzida no scratchpad (4 tamanhos, 3 repetições): todas as validações passaram.
+- Atualizou `README.md` com o formato dos CSVs e as medições de remoção.
+- Registrou este prompt e regenerou o apêndice com `python3 docs/gerar_apendice_ia.py`.
+
+**Arquivos afetados:** `main.c`, `README.md`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`
+
+**Commit:** nenhum
+
+---
+
+## Prompt 7
+
+- **Data**: 2026-11-30
+- **Ferramenta / modelo**: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (`claude-opus-5-5`)
+
+### Prompt
+
+> Use o rand e o uso de seeds do mesmo jeito do sorting benchmark
+
+### Resposta da IA (na íntegra)
+
+Troquei o SplitMix64 por `rand()`, como no sorting-benchmark. O `make` compila sem warnings, e não fiz commit.
+
+- **Semente:** `srand(j + 1)` no início de cada repetição. As duas árvores recebem os mesmos vetores, e cada repetição gera um vetor aleatório diferente.
+- **Permutação aleatória:** o Fisher-Yates usa `rand() % (k + 1)`.
+- **Buscas:** `rand() % n + 1`.
+- Removi o gerador próprio e o `#include <stdint.h>`, e ajustei a frase do README que citava o SplitMix64.
+
+Ficou uma diferença em relação ao sorting-benchmark: lá a semente só importava no cenário aleatório. Aqui, com `srand(j + 1)`, a semente é a mesma para todos os n. Por exemplo, a repetição 1 de n = 1.000 e a de n = 1.000.000 partem da mesma sequência do `rand()`. Os vetores continuam diferentes, porque o tamanho muda, e isso não fere o enunciado.
+
+O `rand() % k` tem um viés de módulo, mas aqui ele é desprezível. Na glibc, `RAND_MAX` = 2³¹ − 1, e com n ≤ 10⁶ o viés fica abaixo de 0,05%.
+
+Repeti o teste reduzido no scratchpad (n até 1.000.000, 3 repetições) e todas as validações passaram.
+
+Registrei este prompt em docs/prompts_ia.md e regenerei o apêndice.
+
+### Ações executadas
+
+- Removeu de `main.c` o gerador SplitMix64 (`semear`, `proximo`, `sortear`) e o `#include <stdint.h>`. Passou a usar `rand()` na permutação e nas buscas e `srand(j + 1)` a cada repetição.
+- Recompilou com `make` (sem warnings) e repetiu o teste reduzido no scratchpad (4 tamanhos, 3 repetições): todas as validações passaram.
+- Atualizou a descrição da geração aleatória no `README.md`.
+- Registrou este prompt e regenerou o apêndice com `python3 docs/gerar_apendice_ia.py`.
+
+**Arquivos afetados:** `main.c`, `README.md`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`
+
+**Commit:** nenhum

@@ -20,8 +20,18 @@ Tamanhos testados: 1.000, 2.000, 5.000, 10.000, 20.000, 50.000, 100.000, 200.000
 | Tempo de busca       | tempo total de n buscas de chaves existentes, sorteadas          |
 | Altura               | altura da árvore após a construção                               |
 | Rotações             | total de rotações na construção (rotação dupla conta como duas)  |
+| Tempo de remoção     | (bônus) tempo total para remover as n chaves em ordem aleatória  |
+| Rotações na remoção  | (bônus) total de rotações durante as remoções                    |
 
 Os tempos são medidos com `clock_gettime()`. A validação das propriedades das árvores é executada fora da medição.
+
+Cada combinação gera um CSV em `resultados/<arvore>/<cenario>/<n>.csv` (ex.: `resultados/avl/aleatorio/1000000.csv`), com uma linha por repetição:
+
+```
+arvore,cenario,n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes,tempo_remocao_s,rotacoes_remocao
+```
+
+As entradas aleatórias usam `rand()`, com `srand(repetição)` no início de cada repetição (como no sorting-benchmark): os vetores são reprodutíveis, diferentes a cada repetição e iguais para as duas árvores. A validação roda após a construção, na metade das remoções e ao final (árvore vazia); se falhar, o programa para com erro.
 
 ## Estrutura
 
