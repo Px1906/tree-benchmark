@@ -7,7 +7,11 @@ main: main.c avl.c avl.h rb.c rb.h
 run: main
 	./main
 
+relatorio:
+	python3 docs/gerar_apendice_ia.py
+	cd docs && latexmk -pdf relatorio.tex
+
 clean:
 	rm -f main
 
-.PHONY: run clean
+.PHONY: run relatorio clean

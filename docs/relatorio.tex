@@ -1,0 +1,479 @@
+% Relatório técnico-científico (ABNT NBR 10719) com abnTeX2.
+% Compilar a partir de docs/:  latexmk -pdf relatorio.tex
+% Antes de compilar, gere os recursos (a partir da raiz do projeto):
+%   python3 docs/gerar_apendice_ia.py    -> recursos/prompts_ia.tex (Apêndice B)
+%   venv/bin/python docs/gerar_recursos.py -> tabelas e figuras em recursos/ (a criar)
+
+\documentclass[
+    12pt,
+    oneside,
+    a4paper,
+    openany,
+    chapter=TITLE,
+    english,
+    brazil
+]{abntex2}
+
+% ─── Pacotes ────────────────────────────────────────
+\usepackage{cmap}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{indentfirst}
+\usepackage{xcolor}
+\usepackage{graphicx}
+% protrusion=false: sem pontuação avançando na margem, para respeitar as margens da NBR 14724 à risca
+\usepackage[protrusion=false]{microtype}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{amsmath}
+
+% Ambiente "quadro" (informação textual com bordas fechadas, NBR 14724), definido
+% pelo \newfloat da classe memoir antes de carregar o float, para herdar o
+% estilo de legenda do abnTeX2 (título acima, separado por travessão)
+% Os quadros entram na Lista de ilustrações (lof), junto com as figuras
+\newfloat[chapter]{quadro}{lof}{Quadro}
+\renewcommand{\thequadro}{\arabic{quadro}}
+\providecommand{\quadroautorefname}{Quadro}
+% O babel brazil usa "seção" minúsculo no \autoref; maiúsculo como Capítulo, Tabela etc.
+\addto\captionsbrazil{%
+    \renewcommand{\sectionautorefname}{Seção}%
+    \renewcommand{\subsectionautorefname}{Seção}%
+}
+\newlistentry{quadro}{lof}{0}
+\renewcommand{\cftquadroname}{Quadro\space}
+\renewcommand*{\cftquadroaftersnum}{\hfill\textendash\hfill}
+\setlength{\cftquadroindent}{\cftfigureindent}
+\setlength{\cftquadronumwidth}{\cftfigurenumwidth}
+
+\usepackage{float}
+\usepackage{listings}
+% Citações conforme a NBR 10520:2023: sobrenome só com inicial maiúscula também
+% entre parênteses, ex.: (Cormen et al., 2012), e "et al." em itálico
+% (a opção nbr10520-2023 está declarada no início do referencias.bib)
+\usepackage[alf, nbr10520-2023, abnt-etal-text=it]{abntex2cite}
+% NBR 6023:2018: URL sem os sinais < >
+\def\UrlLeft{}
+\def\UrlRight{}
+% Autor-entidade: maiúsculas e minúsculas na citação, maiúsculas nas referências
+\newif\ifemreferencias
+\DeclareRobustCommand{\entidade}[1]{\ifemreferencias\MakeUppercase{#1}\else#1\fi}
+
+% Caracteres que podem aparecer no apêndice de prompts (blocos de código)
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2014}{---}
+\DeclareUnicodeCharacter{2013}{--}
+
+\sisetup{
+    output-decimal-marker = {,},
+    group-digits          = integer,
+    group-separator       = {.},
+    group-minimum-digits  = 4,
+    exponent-product      = \times,
+    table-number-alignment = center,
+}
+
+\lstset{
+    basicstyle   = \ttfamily\footnotesize,
+    frame        = single,
+    breaklines   = true,
+    columns      = fullflexible,
+    keepspaces   = true,
+    showstringspaces = false,
+    % a moldura é desenhada fora da caixa do código; recua o código para ela caber na margem
+    xleftmargin  = \dimexpr\fboxsep+\fboxrule\relax,
+    xrightmargin = \dimexpr\fboxsep+\fboxrule\relax,
+    inputencoding = utf8,
+    extendedchars = true,
+    literate = {á}{{\'a}}1 {ã}{{\~a}}1 {ç}{{\c c}}1 {é}{{\'e}}1 {ê}{{\^e}}1
+               {í}{{\'i}}1 {ó}{{\'o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {×}{{$\times$}}1,
+}
+
+% Cabeçalho de tabela em mais de uma linha, alinhado pela base: \cabecalho{Desvio\\padrão}
+\newcommand{\cabecalho}[1]{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}
+
+% Marca itens que ainda precisam ser completados antes da entrega
+\newcommand{\pendente}[1]{\textcolor{red}{\textbf{[PENDENTE: #1]}}}
+
+% Inclui um recurso gerado (tabela .tex ou figura .pdf) só se o arquivo existir;
+% caso contrário, mostra um aviso \pendente, para o relatório compilar desde já
+\newcommand{\inputrecurso}[1]{%
+    \IfFileExists{recursos/#1}{\input{recursos/#1}}{\pendente{gerar \texttt{\detokenize{recursos/#1}}}}}
+\newcommand{\figrecurso}[1]{%
+    \IfFileExists{recursos/#1}{\includegraphics[width=\textwidth]{recursos/#1}}{\pendente{gerar \texttt{\detokenize{recursos/#1}}}}}
+
+% Tabela e figura padronizadas: {legenda}{rótulo}{arquivo em recursos/}
+\newcommand{\tabela}[3]{%
+    \begin{table}[H]
+        \caption{#1}
+        \label{#2}
+        \centering
+        \small
+        \inputrecurso{#3}
+        \fonte{Elaborada pelo autor (2026).}
+    \end{table}}
+\newcommand{\figura}[3]{%
+    \begin{figure}[H]
+        \caption{#1}
+        \label{#2}
+        \centering
+        \figrecurso{#3}
+        \fonte{Elaborada pelo autor (2026).}
+    \end{figure}}
+
+% ─── Dados do trabalho ──────────────────────────────
+\titulo{Análise empírica das árvores AVL e Rubro-Negra: tempo de construção e de busca, altura e número de rotações}
+\autor{Sérgio de Paiva Ximenes Filho}
+\local{Fortaleza}
+\data{2026}
+\orientador{Prof. Bruno Lopes}
+\instituicao{%
+    Universidade de Fortaleza -- UNIFOR
+    \par
+    Centro de Ciências Tecnológicas
+    \par
+    Bacharelado em Ciência da Computação}
+\tipotrabalho{Relatório técnico}
+\preambulo{Relatório da atividade prática de implementação e comparação das árvores AVL e Rubro-Negra apresentado à disciplina T198 -- Construção e Análise de Algoritmos, do curso de Bacharelado em Ciência da Computação da Universidade de Fortaleza.}
+
+\usepackage{hyperref}
+\hypersetup{
+    pdftitle    = {Análise empírica das árvores AVL e Rubro-Negra},
+    pdfsubject  = {Relatório técnico -- T198 Construção e Análise de Algoritmos},
+    colorlinks  = true,
+    linkcolor   = black,
+    citecolor   = black,
+    urlcolor    = black,
+    bookmarksdepth = 4,
+}
+
+% NBR 14724: margens de 3 cm (sup.) e 2 cm (inf.); [fixed] mantém a altura exata
+\setulmarginsandblock{3cm}{2cm}{*}
+\checkandfixthelayout[fixed]
+
+% NBR 14724: só o número da página, no canto superior direito
+\makeevenhead{abntheadings}{}{}{\ABNTEXfontereduzida\thepage}
+\makeoddhead{abntheadings}{}{}{\ABNTEXfontereduzida\thepage}
+\makeheadrule{abntheadings}{\textwidth}{0pt}
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.2cm}
+\setlength{\emergencystretch}{2em}
+
+% ═══════════════════════════════════════════════════
+\begin{document}
+\selectlanguage{brazil}
+\frenchspacing
+
+% ─── PRÉ-TEXTUAIS ──────────────────────────────────
+\pretextual
+
+\imprimircapa
+\imprimirfolhaderosto
+
+\setlength{\absparsep}{18pt}
+\begin{resumo}
+\pendente{escrever o resumo por último: objetivo, método (árvores, cenários, tamanhos, 50 repetições, \texttt{clock\_gettime()}), principais resultados numéricos (construção, busca, altura, rotações, regressão) e conclusão, em um único parágrafo.}
+
+\textbf{Palavras-chave}: árvores balanceadas; árvore AVL; árvore rubro-negra; análise empírica; regressão.
+\end{resumo}
+
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+% ─── TEXTUAIS ──────────────────────────────────────
+\textual
+
+% ═══════════════════════════════════════════════════
+\chapter{Introdução}
+\label{cap:introducao}
+
+\section{Árvores binárias de busca e a necessidade de balanceamento}
+
+\pendente{explicar que o custo de busca e inserção numa árvore binária de busca é proporcional à altura; que, sem balanceamento, a altura pode chegar a $n - 1$ (ex.: inserção em ordem crescente gera uma lista encadeada) e as operações passam a $\Theta(n)$; e que árvores balanceadas garantem altura $O(\log n)$. Citar \cite{cormen2012}.}
+
+\section{Árvore AVL}
+
+\pendente{estratégia da AVL \cite{adelson1962}: altura armazenada em cada nó, fator de balanceamento em $\{-1, 0, 1\}$, rotações simples e duplas (casos LL, RR, LR e RL); balanceamento rígido; altura máxima de aproximadamente $1{,}44 \log_2 n$ \cite{knuth1998}.}
+
+\section{Árvore Rubro-Negra}
+
+\pendente{estratégia da Rubro-Negra \cite{bayer1972,guibas1978}: as cinco propriedades, recoloração e rotações; casos de ajuste da inserção determinados pela cor do tio; balanceamento relaxado; altura máxima de $2 \log_2(n + 1)$ \cite{cormen2012}; no máximo duas rotações por inserção.}
+
+\section{Objetivos e hipóteses}
+
+\pendente{objetivo do trabalho (implementar em C e comparar experimentalmente) e o que se espera observar segundo a teoria: AVL mais baixa e potencialmente mais rápida nas buscas; Rubro-Negra com menos rotações e potencialmente mais rápida na construção; tempo de construção proporcional a $n \log n$; altura proporcional a $\log_2 n$ dentro dos limites de cada árvore.}
+
+O \autoref{cap:metodologia} descreve o ambiente e o procedimento experimental. O \autoref{cap:resultados} apresenta os dados coletados, sem interpretação. O \autoref{cap:analise} interpreta os resultados à luz da teoria, incluindo a regressão, e o \autoref{cap:conclusao} sintetiza as conclusões.
+
+% ═══════════════════════════════════════════════════
+\chapter{Metodologia}
+\label{cap:metodologia}
+
+Este capítulo descreve o ambiente de execução, a implementação, a geração das entradas, a coleta dos dados e os métodos estatísticos empregados, com o detalhamento necessário para que o experimento possa ser reproduzido. O \autoref{apendice:reproducao} lista os comandos utilizados.
+
+\section{Ambiente de execução}
+
+Os experimentos foram executados em um computador com as especificações do \autoref{quadro:ambiente}.
+
+\begin{quadro}[htbp]
+    \caption{Especificações do ambiente de execução}
+    \label{quadro:ambiente}
+    \centering
+    \small
+    \begin{tabular}{|l|p{9.5cm}|}
+        \hline
+        \textbf{Item} & \textbf{Especificação} \\ \hline
+        Processador & Intel Core i5-12400 (12.ª geração) \pendente{frequência, núcleos, cache} \\ \hline
+        Memória RAM & \pendente{memória total e disponível para o WSL 2} \\ \hline
+        Sistema hospedeiro & \pendente{versão do Windows} \\ \hline
+        Sistema de execução & Ubuntu 26.04.1 LTS no Windows Subsystem for Linux 2 (WSL 2), núcleo Linux 6.18.33.2-microsoft-standard-WSL2 \\ \hline
+        Compilador & GCC 15.2.0 \\ \hline
+        Flags de compilação & \texttt{-Wall -Wextra -O2} \\ \hline
+        Análise de dados & Python 3.14.4 com NumPy 2.5.3, pandas 3.0.6, SciPy 1.18.1 e Matplotlib 3.11.2 \\ \hline
+    \end{tabular}
+    \fonte{Elaborado pelo autor (2026).}
+\end{quadro}
+
+\pendente{comando de compilação usado pelo \texttt{Makefile}, justificativa das flags \cite{gcc2025} e condições de uso da máquina durante as execuções.}
+
+\section{Implementação da árvore AVL}
+\label{sec:impl-avl}
+
+\pendente{arquivos \texttt{avl.c}/\texttt{avl.h}: estrutura do nó, inserção recursiva ou iterativa, atualização das alturas, onde cada caso de rotação (LL, RR, LR, RL) é tratado e em que situação ocorre, busca e cálculo da altura.}
+
+\section{Implementação da árvore Rubro-Negra}
+\label{sec:impl-rb}
+
+\pendente{arquivos \texttt{rb.c}/\texttt{rb.h}: estrutura do nó (cor, ponteiro para o pai, uso ou não de sentinela), inserção como BST seguida do ajuste, casos do ajuste e qual nó determina o caso (o tio), busca e cálculo da altura.}
+
+\section{Contagem de rotações}
+\label{sec:rotacoes}
+
+\pendente{onde o contador é incrementado; rotação dupla conta como duas rotações simples; o contador é zerado ao criar a árvore e lido após a construção.}
+
+\section{Verificação da corretude}
+\label{sec:validacao}
+
+\pendente{funcionamento das funções \texttt{avl\_validar} e \texttt{rb\_validar}: propriedade de BST (verificada primeiro, e por quê), fator de balanceamento entre $-1$ e $1$ (AVL) e as cinco propriedades (Rubro-Negra); em que momento a validação é executada (fora da medição de tempo) e o resultado obtido em todas as combinações.}
+
+\section{Geração das chaves}
+\label{sec:entradas}
+
+\pendente{os três cenários: crescente (1 até $n$), decrescente ($n$ até 1) e aleatório (permutação de 1 até $n$, nova a cada repetição); algoritmo usado para a permutação (ex.: Fisher--Yates) e gerador de números aleatórios/semente; como se garante que todas as chaves são distintas.}
+
+\section{Geração das buscas e equivalência das entradas}
+\label{sec:buscas}
+
+\pendente{como as $n$ chaves de busca (existentes) são sorteadas; como se garante que as duas árvores recebem o mesmo vetor de chaves, na mesma ordem, e as mesmas buscas em cada repetição.}
+
+\section{Medição do tempo}
+\label{sec:medicao}
+
+\pendente{uso de \texttt{clock\_gettime()} e qual relógio \cite{manclock}; o que fica dentro e fora do intervalo medido (construção: $n$ inserções numa árvore vazia; busca: $n$ buscas); por que as medições são feitas em lote; como o resultado das buscas é usado para o compilador não eliminar o laço.}
+
+\section{Coleta e organização dos dados}
+\label{sec:coleta}
+
+Para cada combinação de árvore, cenário e tamanho $n \in \{\num{1000},\allowbreak \num{2000},\allowbreak \num{5000},\allowbreak \num{10000},\allowbreak \num{20000},\allowbreak \num{50000},\allowbreak \num{100000},\allowbreak \num{200000},\allowbreak \num{500000},\allowbreak \num{1000000}\}$, foram realizadas 50 repetições.
+
+\pendente{ordem dos laços, datas das execuções, caminho e formato dos arquivos CSV (campos de cada linha).}
+
+\section{Análise estatística}
+\label{sec:estatistica}
+
+\pendente{ferramentas utilizadas \cite{mckinney2010,harris2020,virtanen2020,hunter2007} e programas do projeto (\texttt{analise.py}, \texttt{docs/gerar\_recursos.py}).}
+
+Para cada combinação, com $r$ repetições e tempos $t_1, \ldots, t_r$, são calculados a média $\bar{t}$, o desvio padrão amostral $s$, os valores mínimo e máximo e o intervalo de confiança de 95\,\% para a média, dado pela \autoref{eq:ic}, com a distribuição $t$ de Student \cite{montgomery2016}:
+
+\begin{equation}
+    \label{eq:ic}
+    \bar{t} \pm t_{0{,}975;\,r-1} \cdot \frac{s}{\sqrt{r}}
+\end{equation}
+
+Com $r = 50$ repetições, o quantil é $t_{0{,}975;\,49} \approx 2{,}0096$. Para a altura e o número de rotações, é apresentada a média.
+
+\section{Regressão}
+\label{sec:metodo-regressao}
+
+Foram ajustados, por mínimos quadrados, dois modelos às médias:
+
+\begin{alineas}
+    \item \textbf{tempo de construção em função de $n$}: $T(n) = a \, n \log_2 n + b$, comparado com \pendente{modelos alternativos, ex.: linear}, avaliando o coeficiente de determinação $R^2$;
+    \item \textbf{altura em função de $n$}: $h(n) = a \log_2 n + b$, para comparar o coeficiente $a$ com os limites teóricos de aproximadamente $1{,}44$ para a AVL e $2$ para a Rubro-Negra.
+\end{alineas}
+
+\pendente{função utilizada para o ajuste e detalhes do procedimento.}
+
+% ═══════════════════════════════════════════════════
+\chapter{Resultados}
+\label{cap:resultados}
+
+Este capítulo apresenta os dados coletados, sem interpretação. Todos os tempos estão em milissegundos.
+
+\section{Tempo de construção}
+
+\tabela{AVL, inserção crescente: tempo de construção (ms)}{tab:constr-avl-crescente}{tabelas/construcao_avl_crescente.tex}
+\tabela{AVL, inserção decrescente: tempo de construção (ms)}{tab:constr-avl-decrescente}{tabelas/construcao_avl_decrescente.tex}
+\tabela{AVL, inserção aleatória: tempo de construção (ms)}{tab:constr-avl-aleatorio}{tabelas/construcao_avl_aleatorio.tex}
+\tabela{Rubro-Negra, inserção crescente: tempo de construção (ms)}{tab:constr-rb-crescente}{tabelas/construcao_rb_crescente.tex}
+\tabela{Rubro-Negra, inserção decrescente: tempo de construção (ms)}{tab:constr-rb-decrescente}{tabelas/construcao_rb_decrescente.tex}
+\tabela{Rubro-Negra, inserção aleatória: tempo de construção (ms)}{tab:constr-rb-aleatorio}{tabelas/construcao_rb_aleatorio.tex}
+
+\section{Tempo de busca}
+
+\tabela{AVL, inserção crescente: tempo de busca (ms)}{tab:busca-avl-crescente}{tabelas/busca_avl_crescente.tex}
+\tabela{AVL, inserção decrescente: tempo de busca (ms)}{tab:busca-avl-decrescente}{tabelas/busca_avl_decrescente.tex}
+\tabela{AVL, inserção aleatória: tempo de busca (ms)}{tab:busca-avl-aleatorio}{tabelas/busca_avl_aleatorio.tex}
+\tabela{Rubro-Negra, inserção crescente: tempo de busca (ms)}{tab:busca-rb-crescente}{tabelas/busca_rb_crescente.tex}
+\tabela{Rubro-Negra, inserção decrescente: tempo de busca (ms)}{tab:busca-rb-decrescente}{tabelas/busca_rb_decrescente.tex}
+\tabela{Rubro-Negra, inserção aleatória: tempo de busca (ms)}{tab:busca-rb-aleatorio}{tabelas/busca_rb_aleatorio.tex}
+
+\section{Altura e número de rotações}
+
+\tabela{Inserção crescente: altura média e número médio de rotações}{tab:alt-rot-crescente}{tabelas/altura_rotacoes_crescente.tex}
+\tabela{Inserção decrescente: altura média e número médio de rotações}{tab:alt-rot-decrescente}{tabelas/altura_rotacoes_decrescente.tex}
+\tabela{Inserção aleatória: altura média e número médio de rotações}{tab:alt-rot-aleatorio}{tabelas/altura_rotacoes_aleatorio.tex}
+
+\section{Gráficos comparativos}
+
+Os gráficos de tempo trazem barras de erro correspondentes ao intervalo de confiança de 95\,\%.
+
+\subsection{Tempo de construção}
+\figura{Tempo médio de construção, inserção crescente}{fig:constr-crescente}{figuras/construcao_crescente.pdf}
+\figura{Tempo médio de construção, inserção decrescente}{fig:constr-decrescente}{figuras/construcao_decrescente.pdf}
+\figura{Tempo médio de construção, inserção aleatória}{fig:constr-aleatorio}{figuras/construcao_aleatorio.pdf}
+
+\subsection{Tempo de busca}
+\figura{Tempo médio de busca, inserção crescente}{fig:busca-crescente}{figuras/busca_crescente.pdf}
+\figura{Tempo médio de busca, inserção decrescente}{fig:busca-decrescente}{figuras/busca_decrescente.pdf}
+\figura{Tempo médio de busca, inserção aleatória}{fig:busca-aleatorio}{figuras/busca_aleatorio.pdf}
+
+\subsection{Altura}
+\figura{Altura média, inserção crescente}{fig:altura-crescente}{figuras/altura_crescente.pdf}
+\figura{Altura média, inserção decrescente}{fig:altura-decrescente}{figuras/altura_decrescente.pdf}
+\figura{Altura média, inserção aleatória}{fig:altura-aleatorio}{figuras/altura_aleatorio.pdf}
+
+\subsection{Rotações}
+\figura{Número médio de rotações, inserção crescente}{fig:rot-crescente}{figuras/rotacoes_crescente.pdf}
+\figura{Número médio de rotações, inserção decrescente}{fig:rot-decrescente}{figuras/rotacoes_decrescente.pdf}
+\figura{Número médio de rotações, inserção aleatória}{fig:rot-aleatorio}{figuras/rotacoes_aleatorio.pdf}
+
+\section{Remoção (bônus)}
+\label{sec:res-remocao}
+
+\pendente{se o bônus for feito: tabelas e gráficos do tempo total e do número de rotações para remover todas as $n$ chaves em ordem aleatória, nas duas árvores. Caso contrário, remover esta seção.}
+
+% ═══════════════════════════════════════════════════
+\chapter{Análise}
+\label{cap:analise}
+
+Este capítulo interpreta os resultados do \autoref{cap:resultados} à luz da teoria, respondendo às questões propostas no enunciado.
+
+\section{Tempo de construção}
+\label{sec:an-construcao}
+
+\pendente{qual árvore foi mais rápida na construção, em quais cenários e tamanhos; se a diferença é significativa (sobreposição dos intervalos de confiança); se confirma a teoria e, se não, por quê.}
+
+\section{Tempo de busca}
+\label{sec:an-busca}
+
+\pendente{qual árvore foi mais rápida nas buscas e se isso é coerente com a diferença de altura; efeitos de cache e de memória.}
+
+\section{Altura e limites teóricos}
+\label{sec:an-altura}
+
+\pendente{se as alturas respeitam os limites teóricos ($\approx 1{,}44 \log_2 n$ e $2 \log_2(n+1)$); por que a AVL tende a ser mais baixa que a Rubro-Negra.}
+
+\section{Rotações e sua relação com o tempo}
+\label{sec:an-rotacoes}
+
+\pendente{qual árvore realizou mais rotações; rotações por inserção; relação entre rotações (e recolorações) e o tempo de construção.}
+
+\section{Diferenças entre os cenários}
+\label{sec:an-cenarios}
+
+\pendente{diferenças entre crescente, decrescente e aleatório; por que a inserção crescente é o pior caso para uma BST sem balanceamento e o que ocorre com as árvores balanceadas nesse cenário; por que, nos cenários crescente e decrescente, a altura e o número de rotações não variam entre as repetições (entrada idêntica e algoritmos determinísticos).}
+
+\section{Variabilidade e intervalos de confiança}
+\label{sec:variabilidade}
+
+\pendente{dispersão entre repetições (coeficiente de variação), possíveis causas no ambiente e interpretação dos intervalos de confiança \cite{johnson2002,mcgeoch2012}.}
+
+\section{Regressão}
+\label{sec:regressao}
+
+\tabela{Regressão do tempo de construção em função de $n$}{tab:reg-construcao}{tabelas/regressao_construcao.tex}
+\tabela{Regressão da altura média: $h(n) = a \log_2 n + b$}{tab:reg-altura}{tabelas/regressao_altura.tex}
+\figura{Tempo médio de construção e curvas ajustadas}{fig:reg-construcao}{figuras/regressao_construcao.pdf}
+\figura{Altura média e curvas ajustadas}{fig:reg-altura}{figuras/regressao_altura.pdf}
+
+\pendente{o que a regressão indica: qualidade do ajuste $n \log n$ do tempo de construção; coeficiente $a$ da altura de cada árvore comparado com $1{,}44$ (AVL) e $2$ (Rubro-Negra).}
+
+\section{Remoção (bônus)}
+\label{sec:an-remocao}
+
+\pendente{se o bônus for feito: análise do tempo e das rotações na remoção e confirmação, pela validação, de que as propriedades se mantêm após as remoções. Caso contrário, remover esta seção.}
+
+\section{Escolha da árvore por tipo de aplicação}
+\label{sec:an-aplicacao}
+
+\pendente{em que tipo de aplicação escolheria cada árvore; ex.: índice de banco de dados com muitas consultas e poucas atualizações versus estrutura com muitas inserções e remoções.}
+
+% ═══════════════════════════════════════════════════
+\chapter{Conclusão}
+\label{cap:conclusao}
+
+\pendente{síntese das descobertas e reflexão sobre as vantagens e desvantagens de cada estratégia de balanceamento; limitações e trabalhos futuros.}
+
+% ─── PÓS-TEXTUAIS ──────────────────────────────────
+\postextual
+
+\emreferenciastrue
+\bibliography{referencias}
+\emreferenciasfalse
+
+\begin{apendicesenv}
+\partapendices
+
+\chapter{Reprodução do experimento}
+\label{apendice:reproducao}
+
+Os comandos a seguir, executados na raiz do projeto, reproduzem o ciclo completo de compilação, execução, análise e geração deste relatório.
+
+\begin{lstlisting}[language=bash]
+# 1. Compilar e executar o benchmark (grava os CSVs em resultados/)
+make
+./main
+
+# 2. Preparar o ambiente Python e gerar tabelas e figuras
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+venv/bin/python analise.py                # saídas em saida/
+venv/bin/python docs/gerar_recursos.py    # saídas em docs/recursos/
+
+# 3. Gerar o apêndice de IA e compilar o relatório
+make relatorio
+\end{lstlisting}
+
+\pendente{descrever o bloco de configuração do \texttt{main.c}.}
+
+\chapter{Uso de inteligência artificial generativa}
+\label{apendice:ia}
+
+Conforme as orientações da disciplina, este apêndice registra todos os prompts enviados a ferramentas de inteligência artificial generativa durante o desenvolvimento do trabalho, com as respectivas respostas. Para cada interação, são informados a data, a ferramenta e o modelo, o prompt na íntegra, a resposta obtida, os arquivos afetados e o commit resultante no repositório. O registro é mantido no arquivo \texttt{docs/prompts\_ia.md} e convertido para este apêndice pelo programa \texttt{docs/gerar\_apendice\_ia.py}.
+
+\inputrecurso{prompts_ia.tex}
+
+\end{apendicesenv}
+
+\end{document}

@@ -33,8 +33,10 @@ Os tempos são medidos com `clock_gettime()`. A validação das propriedades das
 ├── analise.py        # estatísticas, tabelas, gráficos e regressões
 ├── Makefile
 ├── requirements.txt  # dependências do Python
-├── docs/             # relatório (LaTeX), recursos/ (figuras e tabelas geradas)
-│   └── prompts_ia.md # registro de prompts de IA (apêndice do relatório)
+├── docs/             # relatório (LaTeX/abnTeX2): relatorio.tex, referencias.bib,
+│   │                 # recursos/ (figuras e tabelas geradas)
+│   ├── prompts_ia.md # registro de prompts de IA (fonte do Apêndice B)
+│   └── gerar_apendice_ia.py  # converte prompts_ia.md em recursos/prompts_ia.tex
 ├── dados/            # CSVs derivados usados no relatório
 ├── resultados/       # CSVs brutos gerados pelo ./main (não versionado)
 └── saida/            # tabelas e gráficos gerados pelo analise.py (não versionado)
@@ -59,6 +61,14 @@ source venv/bin/activate
 pip install -r requirements.txt
 python analise.py
 ```
+
+### 3. Relatório (LaTeX)
+
+```bash
+make relatorio   # gera o apêndice de IA a partir de docs/prompts_ia.md e compila docs/relatorio.pdf
+```
+
+Requer TeX Live com abnTeX2 (`texlive-publishers`). Equivale a `python3 docs/gerar_apendice_ia.py` seguido de `cd docs && latexmk -pdf relatorio.tex`.
 
 ## Uso de IA
 

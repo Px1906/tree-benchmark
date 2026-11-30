@@ -1,0 +1,130 @@
+% Gerado automaticamente por docs/gerar_apendice_ia.py a partir de docs/prompts_ia.md.
+% Não edite este arquivo: edite o .md e rode o script de novo.
+
+
+\section{Prompt 1}
+
+\begin{itemize}
+\item \textbf{Data}: 2026-11-30
+\item \textbf{Ferramenta / modelo}: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (\texttt{claude-\allowbreak{}opus-\allowbreak{}5-\allowbreak{}5})
+\end{itemize}
+
+\subsection{Prompt}
+
+\begin{quote}
+[Anexo: Trabalho\_Arvores\_AVL\_RubroNegra.pdf, orientações do professor]
+
+Dê first commit nesse repositório e organize as pastas de forma similar a esse repositório aqui \url{https://github.com/Px1906/sorting-benchmark}, usando como base e critérios esse pdf das orientações do professor. Tambem, crie na pasta docs, um arquivo para armazenar todas as prompts e metadados que eu faço para o claude code relacionados ao desenvolvimento desse repositório, para que eu possa incluir como anexo no relatório, garantindo assim transparência.
+\end{quote}
+
+\subsection{Resposta da IA (na íntegra)}
+
+Fiz o primeiro commit (\texttt{bb592b5 Estrutura inicial do projeto}) na \texttt{main}. Não dei push.
+
+\textbf{Estrutura} (no mesmo padrão do \texttt{sorting-\allowbreak{}benchmark}):
+
+{\footnotesize\begin{verbatim}
+main.c            # bloco de configuração: cenários crescente/decrescente/aleatorio, 
+n de 1.000 a 1.000.000, 50 repetições
+avl.c / avl.h     # AVL
+rb.c / rb.h       # Rubro-Negra
+analise.py        # estatísticas, gráficos e regressão
+Makefile, requirements.txt, .gitignore, README.md
+dados/            # CSVs usados no relatório
+docs/             # relatório + recursos/{figuras,tabelas}
+docs/prompts_ia.md
+CLAUDE.md
+\end{verbatim}
+}
+
+O \texttt{.\allowbreak{}gitignore} deixa de fora as pastas \texttt{resultados/\allowbreak{}} e \texttt{saida/\allowbreak{}}, como no repositório de referência. O projeto compila sem warnings com \texttt{make}.
+
+\textbf{O código é só um esqueleto.} Os \texttt{.\allowbreak{}h} têm os protótipos de todas as funções que o PDF exige: inserção, busca, altura, contador de rotações, validação e remoção bônus. Os \texttt{.\allowbreak{}c} e o \texttt{analise.\allowbreak{}py} só têm \texttt{TODO}. Não implementei as árvores porque na arguição você precisa explicar cada decisão do código. Se não fizer sentido para você, os nomes das funções e as structs podem ser mudados à vontade.
+
+\textbf{Registro de prompts:}
+
+\begin{itemize}
+\item docs/prompts\_ia.md já tem a entrada do Prompt 1. Ela traz a data, a ferramenta e o modelo, o seu prompt completo, um resumo da resposta, os arquivos afetados e o commit.
+\item O CLAUDE.md instrui o Claude Code a adicionar uma entrada nova nesse arquivo a cada prompt sobre este repositório, então o registro deve continuar nas próximas sessões. Mesmo assim, confira antes de entregar, porque o resumo das respostas é escrito pela própria IA.
+\item Se você usar outras IAs (ChatGPT, Copilot), registre esses prompts manualmente no mesmo arquivo.
+\end{itemize}
+
+O PDF do professor não foi incluído no repositório. Se quiser guardá-lo em \texttt{docs/\allowbreak{}}, é só copiá-lo para lá.
+
+\subsection{Ações executadas}
+
+\begin{itemize}
+\item Leu a estrutura e os arquivos principais do repositório de referência \texttt{sorting-\allowbreak{}benchmark} (via \texttt{gh}).
+\item Criou o esqueleto do projeto, sem implementar a lógica das árvores:
+\begin{itemize}
+\item \texttt{avl.\allowbreak{}h} / \texttt{rb.\allowbreak{}h}: structs dos nós e das árvores e protótipos das funções exigidas;
+\item \texttt{avl.\allowbreak{}c} / \texttt{rb.\allowbreak{}c}: funções vazias marcadas com \texttt{TODO};
+\item \texttt{main.\allowbreak{}c}: bloco de configuração e lista de \texttt{TODO}s do experimento;
+\item \texttt{analise.\allowbreak{}py}: esqueleto com os \texttt{TODO}s de estatística, gráficos e regressão;
+\item \texttt{Makefile}, \texttt{requirements.\allowbreak{}txt}, \texttt{.\allowbreak{}gitignore} e \texttt{README.\allowbreak{}md} no padrão do repositório de referência;
+\item pastas \texttt{dados/\allowbreak{}} e \texttt{docs/\allowbreak{}recursos/\allowbreak{}\{figuras,tabelas\}/\allowbreak{}};
+\item este arquivo e um \texttt{CLAUDE.\allowbreak{}md} instruindo o Claude Code a registrar aqui cada novo prompt.
+\end{itemize}
+\item Compilou com \texttt{make} para verificar e fez o primeiro commit.
+\end{itemize}
+
+\textbf{Arquivos afetados:} \texttt{.\allowbreak{}gitignore}, \texttt{CLAUDE.\allowbreak{}md}, \texttt{Makefile}, \texttt{README.\allowbreak{}md}, \texttt{analise.\allowbreak{}py}, \texttt{avl.\allowbreak{}c}, \texttt{avl.\allowbreak{}h}, \texttt{main.\allowbreak{}c}, \texttt{rb.\allowbreak{}c}, \texttt{rb.\allowbreak{}h}, \texttt{requirements.\allowbreak{}txt}, \texttt{dados/\allowbreak{}.\allowbreak{}gitkeep}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}figuras/\allowbreak{}.\allowbreak{}gitkeep}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}tabelas/\allowbreak{}.\allowbreak{}gitkeep}
+
+\textbf{Commit:} \texttt{bb592b5} (Estrutura inicial do projeto)
+
+\bigskip\hrule\bigskip
+
+\section{Prompt 2}
+
+\begin{itemize}
+\item \textbf{Data}: 2026-11-30
+\item \textbf{Ferramenta / modelo}: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (\texttt{claude-\allowbreak{}opus-\allowbreak{}5-\allowbreak{}5})
+\end{itemize}
+
+\subsection{Prompt}
+
+\begin{quote}
+O relatório vai ser feito em latex como o sorting benchmark, pode escrever a estrutura do relatório com base no que o trabalho pede, e já inclua o anexo de prompts no final
+\end{quote}
+
+\subsection{Resposta da IA (na íntegra)}
+
+A estrutura do relatório está pronta em docs/relatorio.tex. Ela compila sem erros com \texttt{make relatorio} (29 páginas, docs/relatorio.pdf). Não fiz commit.
+
+\textbf{Estrutura do relatório.} Usei o mesmo preâmbulo abnTeX2 do sorting-benchmark. Os capítulos seguem a tabela "Estrutura do relatório" do PDF:
+
+\begin{itemize}
+\item \textbf{Introdução}: por que balancear uma árvore binária de busca, a estratégia da AVL, a da Rubro-Negra, e objetivos e hipóteses.
+\item \textbf{Metodologia}: ambiente, implementação de cada árvore, contagem de rotações, validação, geração das chaves, buscas iguais para as duas árvores, medição com \texttt{clock\_\allowbreak{}gettime()}, CSVs, estatística (fórmula do IC 95\% já escrita) e os dois modelos de regressão do enunciado.
+\item \textbf{Resultados}: tabelas de construção e busca (por árvore e cenário) e de altura e rotações (por cenário). Há um gráfico por cenário e por métrica, e a seção do bônus de remoção.
+\item \textbf{Análise}: uma seção para cada pergunta do enunciado, incluindo por que a altura e as rotações não variam nos cenários crescente e decrescente, a regressão e a escolha da árvore por tipo de aplicação.
+\item \textbf{Conclusão}, \textbf{Referências} e os apêndices \textbf{A} (reprodução) e \textbf{B} (uso de IA).
+\end{itemize}
+
+O texto em si ficou para você escrever. Cada seção tem um marcador \texttt{\textbackslash{}pendente\{.\allowbreak{}.\allowbreak{}.\allowbreak{}\}} em vermelho que diz o que precisa entrar ali. No quadro do ambiente, preenchi o que consegui ler da máquina (CPU, Ubuntu, kernel, GCC, Python). RAM, Windows e detalhes da CPU ficaram como pendentes.
+
+As tabelas e figuras apontam para arquivos em \texttt{docs/\allowbreak{}recursos/\allowbreak{}} que ainda não existem, por exemplo \texttt{tabelas/\allowbreak{}construcao\_\allowbreak{}avl\_\allowbreak{}crescente.\allowbreak{}tex} e \texttt{figuras/\allowbreak{}busca\_\allowbreak{}aleatorio.\allowbreak{}pdf}. Enquanto não existirem, aparece um aviso no lugar. Quando você escrever o \texttt{gerar\_\allowbreak{}recursos.\allowbreak{}py}, basta gerar com esses nomes.
+
+\textbf{Apêndice de prompts.} O docs/prompts\_ia.md continua sendo a fonte. O script docs/gerar\_apendice\_ia.py converte esse arquivo para LaTeX, e \texttt{make relatorio} roda o script antes de compilar.
+
+Mudei o formato do registro. Como o PDF pede "as respectivas respostas geradas", cada entrada agora traz a resposta da IA na íntegra, e não só um resumo, e uma lista separada com as ações executadas. Atualizei a entrada do Prompt 1, acrescentei a deste prompt e ajustei o CLAUDE.md para que as próximas sessões sigam esse formato.
+
+O PDF chama essa parte de "apêndice", e não de "anexo". Pela ABNT, anexo é material de outra autoria, então mantive como Apêndice B.
+
+\textbf{Bibliografia.} O docs/referencias.bib reaproveita as referências do sorting-benchmark e acrescenta os artigos originais da AVL (Adelson-Velsky e Landis, 1962) e da Rubro-Negra (Bayer, 1972; Guibas e Sedgewick, 1978). Confira esses dados antes de entregar.
+
+\subsection{Ações executadas}
+
+\begin{itemize}
+\item Leu o \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex} e o \texttt{docs/\allowbreak{}referencias.\allowbreak{}bib} do repositório de referência \texttt{sorting-\allowbreak{}benchmark} e copiou de lá o \texttt{docs/\allowbreak{}abntex2-\allowbreak{}alf.\allowbreak{}bst} e as referências já usadas.
+\item Criou \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex} com o mesmo preâmbulo abnTeX2 do relatório de referência e capítulos seguindo a tabela "Estrutura do relatório" do PDF (Introdução, Metodologia, Resultados, Análise, Conclusão). Cada seção traz marcadores \texttt{\textbackslash{}pendente\{.\allowbreak{}.\allowbreak{}.\allowbreak{}\}} com o que deve ser escrito, sem o texto em si. As tabelas e figuras usam nomes de arquivo previstos em \texttt{docs/\allowbreak{}recursos/\allowbreak{}} e só são incluídas se existirem.
+\item Acrescentou ao \texttt{docs/\allowbreak{}referencias.\allowbreak{}bib} as referências originais da AVL (Adelson-Velsky e Landis, 1962) e da Rubro-Negra (Bayer, 1972; Guibas e Sedgewick, 1978).
+\item Criou \texttt{docs/\allowbreak{}gerar\_\allowbreak{}apendice\_\allowbreak{}ia.\allowbreak{}py}, que converte este arquivo em \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}, incluído no Apêndice B do relatório.
+\item Mudou o formato deste registro para incluir a resposta final da IA na íntegra, como exige o PDF, e atualizou o \texttt{CLAUDE.\allowbreak{}md} com o novo formato.
+\item Adicionou o alvo \texttt{make relatorio} ao \texttt{Makefile} e atualizou o \texttt{README.\allowbreak{}md}.
+\item Compilou o relatório com \texttt{latexmk} para verificar.
+\end{itemize}
+
+\textbf{Arquivos afetados:} \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex}, \texttt{docs/\allowbreak{}referencias.\allowbreak{}bib}, \texttt{docs/\allowbreak{}abntex2-\allowbreak{}alf.\allowbreak{}bst}, \texttt{docs/\allowbreak{}gerar\_\allowbreak{}apendice\_\allowbreak{}ia.\allowbreak{}py}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}, \texttt{docs/\allowbreak{}relatorio.\allowbreak{}pdf}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{CLAUDE.\allowbreak{}md}, \texttt{Makefile}, \texttt{README.\allowbreak{}md}
+
+\textbf{Commit:} nenhum (alterações deixadas para revisão do aluno)
