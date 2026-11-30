@@ -1,0 +1,14 @@
+\begin{tabular}{llrrrr}
+\toprule
+& & \multicolumn{3}{c}{$T(n) = a \, n \log_2 n + b$} & $T(n) = a \, n + b$ \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-6}
+Árvore & Cenário & $a$ (ms) & $b$ (ms) & $R^2$ & $R^2$ \\
+\midrule
+AVL & crescente & \num{7.013e-06} & \num{-1.529} & \num{0.99782} & \num{0.99419} \\
+AVL & decrescente & \num{7.019e-06} & \num{-1.273} & \num{0.99816} & \num{0.99484} \\
+AVL & aleatória & \num{2.720e-05} & \num{-13.007} & \num{0.98318} & \num{0.97505} \\
+Rubro-Negra & crescente & \num{3.940e-06} & \num{-1.474} & \num{0.98909} & \num{0.98231} \\
+Rubro-Negra & decrescente & \num{3.876e-06} & \num{-1.283} & \num{0.99229} & \num{0.98638} \\
+Rubro-Negra & aleatória & \num{2.307e-05} & \num{-11.293} & \num{0.98286} & \num{0.97463} \\
+\bottomrule
+\end{tabular}

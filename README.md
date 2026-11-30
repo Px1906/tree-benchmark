@@ -40,12 +40,13 @@ As entradas aleatórias usam `rand()`, com `srand(repetição)` no início de ca
 ├── main.c            # benchmark: gera as entradas, mede e grava os CSVs
 ├── avl.c / avl.h     # árvore AVL
 ├── rb.c / rb.h       # árvore Rubro-Negra
-├── analise.py        # estatísticas, tabelas, gráficos e regressões
+├── analise.py        # estatísticas e regressões (dados/) e gráficos (saida/)
 ├── Makefile
 ├── requirements.txt  # dependências do Python
 ├── docs/             # relatório (LaTeX/abnTeX2): relatorio.tex, referencias.bib,
 │   │                 # recursos/ (figuras e tabelas geradas)
 │   ├── prompts_ia.md # registro de prompts de IA (fonte do Apêndice B)
+│   ├── gerar_recursos.py     # tabelas (.tex) e figuras (.pdf) do relatório em recursos/
 │   └── gerar_apendice_ia.py  # converte prompts_ia.md em recursos/prompts_ia.tex
 ├── dados/            # CSVs derivados usados no relatório
 ├── resultados/       # CSVs brutos gerados pelo ./main (não versionado)
@@ -69,7 +70,8 @@ make        # compila
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-python analise.py
+python analise.py                # dados/*.csv e saida/*.png
+python docs/gerar_recursos.py    # docs/recursos/tabelas e docs/recursos/figuras
 ```
 
 ### 3. Relatório (LaTeX)

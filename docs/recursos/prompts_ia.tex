@@ -396,3 +396,74 @@ Registrei este prompt em docs/prompts\_ia.md e regenerei o apêndice.
 \textbf{Arquivos afetados:} \texttt{main.\allowbreak{}c}, \texttt{README.\allowbreak{}md}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}
 
 \textbf{Commit:} nenhum
+
+\bigskip\hrule\bigskip
+
+\section{Prompt 8}
+
+\begin{itemize}
+\item \textbf{Data}: 2026-11-30
+\item \textbf{Ferramenta / modelo}: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (\texttt{claude-\allowbreak{}opus-\allowbreak{}5-\allowbreak{}5})
+\end{itemize}
+
+\subsection{Prompt}
+
+\begin{quote}
+Agora com a pasta de dados preenchida, escreva a metodologia e os resultados
+\end{quote}
+
+\subsection{Resposta da IA (na íntegra)}
+
+Escrevi a Metodologia e os Resultados em docs/relatorio.tex. O relatório compila sem erros (62 páginas). Não fiz commit.
+
+Os dados brutos estão em \texttt{resultados/\allowbreak{}}, e não em \texttt{dados/\allowbreak{}}, que estava vazia. São 60 CSVs com 50 repetições cada, gerados em 30/11 entre 12h51 e 12h59. Como o capítulo de Resultados precisava de tabelas e gráficos, escrevi antes o pipeline de análise:
+
+\begin{itemize}
+\item \textbf{\texttt{analise.\allowbreak{}py}} lê \texttt{resultados/\allowbreak{}} e calcula, para cada árvore, cenário e n, a média, o desvio padrão, o IC 95\% (t de Student), o mínimo e o máximo dos tempos. Também calcula a média da altura e das rotações e as regressões (\texttt{linregress}). Grava tudo em \texttt{dados/\allowbreak{}estatisticas.\allowbreak{}csv}, \texttt{dados/\allowbreak{}regressao\_\allowbreak{}construcao.\allowbreak{}csv} e \texttt{dados/\allowbreak{}regressao\_\allowbreak{}altura.\allowbreak{}csv}, e os gráficos em \texttt{saida/\allowbreak{}}.
+\item \textbf{\texttt{docs/\allowbreak{}gerar\_\allowbreak{}recursos.\allowbreak{}py}} usa esses CSVs para gerar 20 tabelas \texttt{.\allowbreak{}tex} e 16 figuras \texttt{.\allowbreak{}pdf} em \texttt{docs/\allowbreak{}recursos/\allowbreak{}}, com os nomes que o relatorio.tex já esperava.
+\item Criei o \texttt{venv/\allowbreak{}} com o \texttt{requirements.\allowbreak{}txt}.
+\end{itemize}
+
+\textbf{Metodologia:} preenchi todas as seções descrevendo o que o código faz:
+\begin{itemize}
+\item compilação e flags;
+\item estrutura e casos de cada árvore, com os nomes das funções;
+\item contador de rotações;
+\item o que a validação verifica, quando roda e o resultado: as 9.000 validações passaram;
+\item geração das chaves com \texttt{srand}/Fisher--Yates e equivalência das entradas, com a ordem alternada AVL/RB;
+\item o que fica dentro e fora do \texttt{clock\_\allowbreak{}gettime(CLOCK\_\allowbreak{}MONOTONIC)};
+\item ordem dos laços, data da execução e um quadro novo com os campos do CSV;
+\item ferramentas da análise e procedimento da regressão, com o modelo linear como comparação ao n·log n.
+\end{itemize}
+
+\textbf{Resultados:} acrescentei um parágrafo de apresentação, sem interpretação, antes de cada grupo de tabelas e figuras. A seção da remoção (bônus) ganhou 3 tabelas e 2 figuras. As tabelas e figuras de regressão também foram geradas, mas ficam no capítulo de Análise, que não mexi.
+
+\textbf{O que ficou pendente na Metodologia:}
+\begin{itemize}
+\item \textbf{Condições de uso da máquina durante a execução} (programas abertos, tomada, plano de energia). Só você sabe; deixei um \texttt{\textbackslash{}pendente}.
+\end{itemize}
+
+\textbf{Para conferir:}
+\begin{itemize}
+\item Na Metodologia, citei os gráficos como "escala logarítmica em n" e expliquei a regressão "sem pesos, na escala original". Na figura de regressão do tempo, os eixos são lineares porque é nessa escala que o ajuste foi feito.
+\item Os números já dão o que discutir na Análise. Em n = 10? aleatório, a RB constrói mais rápido (473 contra 558 ms) e a AVL busca mais rápido (172 contra 195 ms). Na construção crescente, a RB é quase 2$\times$ mais rápida. O coeficiente a da altura ficou em 0,99 (AVL) e 2,02 (RB) no crescente, contra cerca de 1,21 para as duas no aleatório. O R² do n·log n ficou entre 0,983 e 0,998, sempre acima do linear.
+\item Esse texto agora é parte do seu trabalho. Vale reler a Metodologia para conseguir explicar cada escolha na apresentação.
+\end{itemize}
+
+Registrei este prompt em docs/prompts\_ia.md e regenerei o apêndice.
+
+\subsection{Ações executadas}
+
+\begin{itemize}
+\item Leu \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex}, \texttt{avl.\allowbreak{}c}, \texttt{rb.\allowbreak{}c}, \texttt{main.\allowbreak{}c}, \texttt{docs/\allowbreak{}referencias.\allowbreak{}bib} e os 60 CSVs de \texttt{resultados/\allowbreak{}} (conferiu que todos têm 50 repetições e os horários de gravação).
+\item Criou o ambiente \texttt{venv/\allowbreak{}} e instalou \texttt{requirements.\allowbreak{}txt}.
+\item Implementou \texttt{analise.\allowbreak{}py} (estatísticas, regressões, \texttt{dados/\allowbreak{}*.\allowbreak{}csv} e gráficos em \texttt{saida/\allowbreak{}}) e criou \texttt{docs/\allowbreak{}gerar\_\allowbreak{}recursos.\allowbreak{}py} (tabelas \texttt{.\allowbreak{}tex} e figuras \texttt{.\allowbreak{}pdf} em \texttt{docs/\allowbreak{}recursos/\allowbreak{}}); conferiu visualmente os gráficos e corrigiu a posição das legendas e a escala da figura de regressão.
+\item Substituiu os marcadores \texttt{\textbackslash{}pendente} da Metodologia por texto (mantendo um sobre as condições de uso da máquina), acrescentou o quadro dos campos do CSV e escreveu os textos de apresentação e a seção de remoção do capítulo de Resultados.
+\item Atualizou o \texttt{README.\allowbreak{}md} com o passo \texttt{docs/\allowbreak{}gerar\_\allowbreak{}recursos.\allowbreak{}py}.
+\item Compilou o relatório com \texttt{make relatorio} e conferiu visualmente páginas da Metodologia e dos Resultados.
+\item Registrou este prompt e regenerou o apêndice com \texttt{python3 docs/\allowbreak{}gerar\_\allowbreak{}apendice\_\allowbreak{}ia.\allowbreak{}py}.
+\end{itemize}
+
+\textbf{Arquivos afetados:} \texttt{analise.\allowbreak{}py}, \texttt{docs/\allowbreak{}gerar\_\allowbreak{}recursos.\allowbreak{}py}, \texttt{docs/\allowbreak{}relatorio.\allowbreak{}tex}, \texttt{docs/\allowbreak{}relatorio.\allowbreak{}pdf}, \texttt{README.\allowbreak{}md}, \texttt{dados/\allowbreak{}*.\allowbreak{}csv}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}tabelas/\allowbreak{}*.\allowbreak{}tex}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}figuras/\allowbreak{}*.\allowbreak{}pdf}, \texttt{docs/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}md}, \texttt{docs/\allowbreak{}recursos/\allowbreak{}prompts\_\allowbreak{}ia.\allowbreak{}tex}
+
+\textbf{Commit:} nenhum

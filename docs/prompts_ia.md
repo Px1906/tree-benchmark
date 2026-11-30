@@ -339,3 +339,60 @@ Registrei este prompt em docs/prompts_ia.md e regenerei o apêndice.
 **Arquivos afetados:** `main.c`, `README.md`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`
 
 **Commit:** nenhum
+
+---
+
+## Prompt 8
+
+- **Data**: 2026-11-30
+- **Ferramenta / modelo**: Claude Code (extensão do VS Code), modelo Claude Opus 5.5 (`claude-opus-5-5`)
+
+### Prompt
+
+> Agora com a pasta de dados preenchida, escreva a metodologia e os resultados
+
+### Resposta da IA (na íntegra)
+
+Escrevi a Metodologia e os Resultados em docs/relatorio.tex. O relatório compila sem erros (62 páginas). Não fiz commit.
+
+Os dados brutos estão em `resultados/`, e não em `dados/`, que estava vazia. São 60 CSVs com 50 repetições cada, gerados em 30/11 entre 12h51 e 12h59. Como o capítulo de Resultados precisava de tabelas e gráficos, escrevi antes o pipeline de análise:
+
+- **`analise.py`** lê `resultados/` e calcula, para cada árvore, cenário e n, a média, o desvio padrão, o IC 95% (t de Student), o mínimo e o máximo dos tempos. Também calcula a média da altura e das rotações e as regressões (`linregress`). Grava tudo em `dados/estatisticas.csv`, `dados/regressao_construcao.csv` e `dados/regressao_altura.csv`, e os gráficos em `saida/`.
+- **`docs/gerar_recursos.py`** usa esses CSVs para gerar 20 tabelas `.tex` e 16 figuras `.pdf` em `docs/recursos/`, com os nomes que o relatorio.tex já esperava.
+- Criei o `venv/` com o `requirements.txt`.
+
+**Metodologia:** preenchi todas as seções descrevendo o que o código faz:
+- compilação e flags;
+- estrutura e casos de cada árvore, com os nomes das funções;
+- contador de rotações;
+- o que a validação verifica, quando roda e o resultado: as 9.000 validações passaram;
+- geração das chaves com `srand`/Fisher–Yates e equivalência das entradas, com a ordem alternada AVL/RB;
+- o que fica dentro e fora do `clock_gettime(CLOCK_MONOTONIC)`;
+- ordem dos laços, data da execução e um quadro novo com os campos do CSV;
+- ferramentas da análise e procedimento da regressão, com o modelo linear como comparação ao n·log n.
+
+**Resultados:** acrescentei um parágrafo de apresentação, sem interpretação, antes de cada grupo de tabelas e figuras. A seção da remoção (bônus) ganhou 3 tabelas e 2 figuras. As tabelas e figuras de regressão também foram geradas, mas ficam no capítulo de Análise, que não mexi.
+
+**O que ficou pendente na Metodologia:**
+- **Condições de uso da máquina durante a execução** (programas abertos, tomada, plano de energia). Só você sabe; deixei um `\pendente`.
+
+**Para conferir:**
+- Na Metodologia, citei os gráficos como "escala logarítmica em n" e expliquei a regressão "sem pesos, na escala original". Na figura de regressão do tempo, os eixos são lineares porque é nessa escala que o ajuste foi feito.
+- Os números já dão o que discutir na Análise. Em n = 10⁶ aleatório, a RB constrói mais rápido (473 contra 558 ms) e a AVL busca mais rápido (172 contra 195 ms). Na construção crescente, a RB é quase 2× mais rápida. O coeficiente a da altura ficou em 0,99 (AVL) e 2,02 (RB) no crescente, contra cerca de 1,21 para as duas no aleatório. O R² do n·log n ficou entre 0,983 e 0,998, sempre acima do linear.
+- Esse texto agora é parte do seu trabalho. Vale reler a Metodologia para conseguir explicar cada escolha na apresentação.
+
+Registrei este prompt em docs/prompts_ia.md e regenerei o apêndice.
+
+### Ações executadas
+
+- Leu `docs/relatorio.tex`, `avl.c`, `rb.c`, `main.c`, `docs/referencias.bib` e os 60 CSVs de `resultados/` (conferiu que todos têm 50 repetições e os horários de gravação).
+- Criou o ambiente `venv/` e instalou `requirements.txt`.
+- Implementou `analise.py` (estatísticas, regressões, `dados/*.csv` e gráficos em `saida/`) e criou `docs/gerar_recursos.py` (tabelas `.tex` e figuras `.pdf` em `docs/recursos/`); conferiu visualmente os gráficos e corrigiu a posição das legendas e a escala da figura de regressão.
+- Substituiu os marcadores `\pendente` da Metodologia por texto (mantendo um sobre as condições de uso da máquina), acrescentou o quadro dos campos do CSV e escreveu os textos de apresentação e a seção de remoção do capítulo de Resultados.
+- Atualizou o `README.md` com o passo `docs/gerar_recursos.py`.
+- Compilou o relatório com `make relatorio` e conferiu visualmente páginas da Metodologia e dos Resultados.
+- Registrou este prompt e regenerou o apêndice com `python3 docs/gerar_apendice_ia.py`.
+
+**Arquivos afetados:** `analise.py`, `docs/gerar_recursos.py`, `docs/relatorio.tex`, `docs/relatorio.pdf`, `README.md`, `dados/*.csv`, `docs/recursos/tabelas/*.tex`, `docs/recursos/figuras/*.pdf`, `docs/prompts_ia.md`, `docs/recursos/prompts_ia.tex`
+
+**Commit:** nenhum

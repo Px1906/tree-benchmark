@@ -306,54 +306,146 @@ Os experimentos foram executados em um computador com as especificações do \au
     \fonte{Elaborado pelo autor (2026).}
 \end{quadro}
 
-\pendente{comando de compilação usado pelo \texttt{Makefile}, justificativa das flags \cite{gcc2025} e condições de uso da máquina durante as execuções.}
+O programa foi compilado pelo \texttt{Makefile} do projeto, com o comando \texttt{gcc -Wall -Wextra -O2 main.c avl.c rb.c -o main}. A opção \texttt{-O2} ativa as otimizações que não trocam tamanho de código por velocidade, o nível normalmente usado em programas distribuídos, de modo que os tempos medidos correspondem a um uso realista das estruturas \cite{gcc2025}. As opções \texttt{-Wall} e \texttt{-Wextra} habilitam os avisos do compilador, e a compilação não produziu nenhum aviso. As mesmas opções valem para as duas árvores, que são compiladas juntas no mesmo executável.
+
+\pendente{condições de uso da máquina durante as execuções (programas abertos, fonte de energia, plano de energia do Windows etc.).}
 
 \section{Implementação da árvore AVL}
 \label{sec:impl-avl}
 
-\pendente{arquivos \texttt{avl.c}/\texttt{avl.h}: estrutura do nó, inserção recursiva ou iterativa, atualização das alturas, onde cada caso de rotação (LL, RR, LR, RL) é tratado e em que situação ocorre, busca e cálculo da altura.}
+A AVL está nos arquivos \texttt{avl.h} e \texttt{avl.c}. Cada nó (\texttt{NoAVL}) guarda a chave inteira, os ponteiros para os filhos esquerdo e direito e a altura da própria subárvore. A estrutura da árvore (\texttt{ArvoreAVL}) guarda o ponteiro para a raiz e o contador de rotações. A altura é contada em arestas, como na \autoref{cap:introducao}: uma folha tem altura 0 e a subárvore vazia (\texttt{NULL}) tem altura $-1$.
+
+A inserção é recursiva. A função \texttt{inserir\_no} recebe a raiz de uma subárvore, desce pelo lado indicado pela chave e devolve a nova raiz da subárvore, que pode ter mudado por causa de uma rotação. Chaves repetidas são ignoradas. No caminho de volta da recursão, cada nó tem a altura recalculada a partir das alturas dos filhos (\texttt{atualizar\_altura}) e é passado à função \texttt{balancear}, que calcula o fator de balanceamento (altura da subárvore esquerda menos a da direita) e trata os quatro casos:
+
+\begin{alineas}
+    \item fator maior que 1 e fator do filho esquerdo maior ou igual a 0: caso \textbf{LL}, resolvido com uma rotação à direita sobre o nó;
+    \item fator maior que 1 e fator do filho esquerdo negativo: caso \textbf{LR}, em que a chave entrou na subárvore direita do filho esquerdo. É feita uma rotação à esquerda sobre o filho esquerdo, que transforma a situação no caso LL, seguida da rotação à direita sobre o nó;
+    \item fator menor que $-1$ e fator do filho direito menor ou igual a 0: caso \textbf{RR}, resolvido com uma rotação à esquerda;
+    \item fator menor que $-1$ e fator do filho direito positivo: caso \textbf{RL}, com rotação à direita sobre o filho direito seguida de rotação à esquerda sobre o nó.
+\end{alineas}
+
+As rotações (\texttt{rotacao\_direita} e \texttt{rotacao\_esquerda}) reorganizam três ponteiros, recalculam as alturas dos dois nós envolvidos e devolvem a nova raiz da subárvore. A busca (\texttt{avl\_buscar}) é iterativa: desce a partir da raiz comparando a chave procurada até encontrá-la ou chegar a \texttt{NULL}. Como cada nó já guarda a altura da subárvore, a altura da árvore (\texttt{avl\_altura}) é lida da raiz em tempo $O(1)$.
+
+A remoção (bônus) também é recursiva. Um nó com no máximo um filho é substituído por esse filho. Um nó com dois filhos é substituído pelo sucessor, o menor nó da subárvore direita, retirado por \texttt{remover\_minimo}. Diferente da inserção, a remoção chama \texttt{balancear} em todos os nós do caminho de volta, porque pode exigir correções em vários níveis.
 
 \section{Implementação da árvore Rubro-Negra}
 \label{sec:impl-rb}
 
-\pendente{arquivos \texttt{rb.c}/\texttt{rb.h}: estrutura do nó (cor, ponteiro para o pai, uso ou não de sentinela), inserção como BST seguida do ajuste, casos do ajuste e qual nó determina o caso (o tio), busca e cálculo da altura.}
+A Rubro-Negra está nos arquivos \texttt{rb.h} e \texttt{rb.c} e segue \citeonline{cormen2012}. Cada nó (\texttt{NoRB}) guarda a chave, a cor (\texttt{VERMELHO} ou \texttt{PRETO}), os ponteiros para os filhos e um ponteiro para o pai, usado para subir na árvore durante as correções. Não foi usado nó sentinela: as folhas \texttt{NIL} são representadas por \texttt{NULL}, e a função auxiliar \texttt{cor} devolve preto para \texttt{NULL}, o que garante a propriedade 3 pela própria representação.
+
+A inserção (\texttt{rb\_inserir}) é iterativa. Ela desce como em uma árvore binária de busca, guardando o último nó visitado, cria o novo nó vermelho como filho desse nó e chama \texttt{corrigir\_insercao}. Enquanto o pai do nó $z$ for vermelho, o caso é decidido pelo \emph{tio} de $z$, o irmão do pai:
+
+\begin{alineas}
+    \item \textbf{caso 1}, tio vermelho: o pai e o tio passam a pretos, o avô passa a vermelho e o laço continua a partir do avô;
+    \item \textbf{caso 2}, tio preto e $z$ filho direito de um pai que é filho esquerdo (ou o simétrico): rotação sobre o pai, que transforma a situação no caso 3;
+    \item \textbf{caso 3}, tio preto e $z$ do mesmo lado que o pai: o pai passa a preto, o avô a vermelho e uma rotação sobre o avô encerra o laço.
+\end{alineas}
+
+Cada caso é implementado nas duas versões simétricas, conforme o pai seja filho esquerdo ou direito do avô. Ao final, a raiz é pintada de preto. As rotações atualizam os ponteiros de filhos e de pai e, quando o nó rotacionado é a raiz, o ponteiro da raiz na estrutura \texttt{ArvoreRB}. A busca é iterativa e idêntica à da AVL. Como o nó não guarda a altura, \texttt{rb\_altura} percorre a árvore recursivamente, em tempo $O(n)$, e por isso só é chamada fora dos trechos cronometrados. A altura também é contada em arestas.
+
+A remoção (bônus) segue o procedimento de \citeonline{cormen2012}, com a função \texttt{transplantar} e o ajuste \texttt{corrigir\_remocao}, executado apenas quando o nó retirado da árvore é preto. Nesse ajuste, o caso é decidido pelo \emph{irmão} do nó que ocupou o lugar do removido, em quatro casos. Como esse nó pode ser \texttt{NULL}, o seu pai é passado à função separadamente.
 
 \section{Contagem de rotações}
 \label{sec:rotacoes}
 
-\pendente{onde o contador é incrementado; rotação dupla conta como duas rotações simples; o contador é zerado ao criar a árvore e lido após a construção.}
+Cada árvore tem um contador de rotações do tipo \texttt{long} na sua estrutura (\texttt{ArvoreAVL} ou \texttt{ArvoreRB}). O contador é zerado em \texttt{avl\_iniciar} e \texttt{rb\_iniciar}, quando a árvore é criada vazia, e é incrementado em uma unidade no final das funções de rotação simples à esquerda e à direita, que são as únicas que alteram a forma da árvore. Uma rotação dupla é feita chamando duas rotações simples e, por isso, conta como duas rotações, como pede o enunciado. Na Rubro-Negra, as recolorações não são contadas.
+
+O número de rotações da construção é lido com \texttt{avl\_rotacoes} ou \texttt{rb\_rotacoes} logo após a inserção das $n$ chaves. Na remoção, o contador não é zerado: as rotações da remoção são a diferença entre o valor lido ao final das remoções e o valor lido antes delas.
 
 \section{Verificação da corretude}
 \label{sec:validacao}
 
-\pendente{funcionamento das funções \texttt{avl\_validar} e \texttt{rb\_validar}: propriedade de BST (verificada primeiro, e por quê), fator de balanceamento entre $-1$ e $1$ (AVL) e as cinco propriedades (Rubro-Negra); em que momento a validação é executada (fora da medição de tempo) e o resultado obtido em todas as combinações.}
+As funções \texttt{avl\_validar} e \texttt{rb\_validar} percorrem a árvore inteira recursivamente. Em cada nó, a primeira verificação é a propriedade de árvore binária de busca, feita pelo intervalo aberto de chaves permitido para o nó, herdado dos ancestrais: a raiz aceita qualquer chave, e ao descer à esquerda o limite superior passa a ser a chave do nó, enquanto ao descer à direita o limite inferior passa a ser a chave do nó. Esse método detecta também uma chave fora de ordem em relação a um ancestral distante, o que a comparação só com os filhos não detectaria. A propriedade de busca é verificada primeiro porque, sem ela, a estrutura não é uma árvore de busca, e as demais propriedades não teriam sentido.
+
+Na AVL, depois de validar as duas subárvores, a função confere se a altura armazenada no nó é igual à altura real calculada pela recursão e se o fator de balanceamento está entre $-1$ e $1$.
+
+Na Rubro-Negra, \texttt{rb\_validar} verifica que a raiz é preta (propriedade 2). Em cada nó, são verificados a consistência do ponteiro para o pai, que a cor é vermelho ou preto (propriedade 1) e que um nó vermelho não tem filho vermelho (propriedade 4). A recursão devolve a altura negra de cada subárvore, contando a folha \texttt{NIL} como preta (propriedade 3), e a função confere se as subárvores esquerda e direita têm a mesma altura negra, o que, aplicado a todos os nós, garante a propriedade 5.
+
+No programa de medição, a validação é executada fora dos trechos cronometrados, em três momentos de cada repetição: após a construção, após a remoção de metade das chaves e após a remoção de todas as chaves, quando também se confere que a árvore ficou vazia (altura $-1$). Além disso, o programa confere que as $n$ buscas encontraram a chave procurada. Se qualquer verificação falhar, o programa é encerrado com uma mensagem de erro e não grava o restante dos dados. Todas as \num{3000} execuções (2 árvores, 3 cenários, 10 tamanhos e 50 repetições) foram concluídas, ou seja, as \num{9000} validações e todas as buscas tiveram sucesso.
 
 \section{Geração das chaves}
 \label{sec:entradas}
 
-\pendente{os três cenários: crescente (1 até $n$), decrescente ($n$ até 1) e aleatório (permutação de 1 até $n$, nova a cada repetição); algoritmo usado para a permutação (ex.: Fisher--Yates) e gerador de números aleatórios/semente; como se garante que todas as chaves são distintas.}
+As chaves são os inteiros de 1 a $n$, armazenados em um vetor na ordem em que serão inseridas:
+
+\begin{alineas}
+    \item \textbf{crescente}: $1, 2, \ldots, n$;
+    \item \textbf{decrescente}: $n, n-1, \ldots, 1$;
+    \item \textbf{aleatório}: uma permutação aleatória de $1, \ldots, n$, obtida preenchendo o vetor em ordem crescente e embaralhando-o com o algoritmo de Fisher--Yates. Para cada posição $k$, de $n-1$ até 1, a posição $k$ é trocada com uma posição $m$ sorteada entre 0 e $k$.
+\end{alineas}
+
+Como os três vetores contêm exatamente os inteiros de 1 a $n$, apenas em ordens diferentes, todas as chaves são distintas.
+
+Os sorteios usam a função \texttt{rand()} da biblioteca padrão do C, com \texttt{rand() \% (k + 1)} para sortear $m$. No início da repetição de número $i$, de 1 a 50, o gerador é reiniciado com a semente $i$ (\texttt{srand(j + 1)} no código, em que \texttt{j} começa em 0), como no trabalho anterior da disciplina. Assim, os vetores são reprodutíveis, cada repetição gera uma permutação diferente e a sequência de sorteios é a mesma para as duas árvores. Na glibc, \texttt{rand()} devolve valores entre 0 e $2^{31}-1$, e o viés introduzido pelo operador de resto é inferior a 0,05\,\% para $n \leq \num{1000000}$.
 
 \section{Geração das buscas e equivalência das entradas}
 \label{sec:buscas}
 
-\pendente{como as $n$ chaves de busca (existentes) são sorteadas; como se garante que as duas árvores recebem o mesmo vetor de chaves, na mesma ordem, e as mesmas buscas em cada repetição.}
+Em cada repetição, logo após o vetor de chaves, são gerados mais dois vetores com a mesma sequência do \texttt{rand()}: o vetor de buscas, com $n$ chaves sorteadas com reposição entre 1 e $n$ (\texttt{rand() \% n + 1}), todas existentes na árvore, e o vetor com a ordem de remoção (bônus), uma permutação aleatória de 1 a $n$ gerada por Fisher--Yates.
+
+Os três vetores são gerados uma única vez por repetição, antes de executar as árvores, e os mesmos vetores são passados às duas árvores. Portanto, a AVL e a Rubro-Negra recebem as mesmas chaves, na mesma ordem, as mesmas buscas e a mesma ordem de remoção. Para não favorecer nenhuma das árvores por efeitos de cache ou pelo estado do alocador de memória, a ordem de execução é alternada: nas repetições ímpares a AVL é executada primeiro e, nas pares, a Rubro-Negra.
+
+Para que o mesmo código de medição execute as duas árvores, o \texttt{main.c} acessa as funções de cada árvore por meio de uma tabela de ponteiros para funções (\texttt{Operacoes}). O custo dessa chamada indireta é igual para as duas árvores.
 
 \section{Medição do tempo}
 \label{sec:medicao}
 
-\pendente{uso de \texttt{clock\_gettime()} e qual relógio \cite{manclock}; o que fica dentro e fora do intervalo medido (construção: $n$ inserções numa árvore vazia; busca: $n$ buscas); por que as medições são feitas em lote; como o resultado das buscas é usado para o compilador não eliminar o laço.}
+Os tempos são medidos com \texttt{clock\_gettime()} e o relógio \texttt{CLOCK\_MONOTONIC}, que mede o tempo decorrido com resolução de nanossegundos e, ao contrário de \texttt{CLOCK\_REALTIME}, não é afetado por ajustes no relógio do sistema \cite{manclock}. A função \texttt{agora()} do \texttt{main.c} converte a leitura em segundos, e cada tempo é a diferença entre duas leituras. Os intervalos medidos são:
+
+\begin{alineas}
+    \item \textbf{construção}: o laço que insere as $n$ chaves do vetor, na ordem do vetor, em uma árvore inicialmente vazia. O tempo inclui a alocação dos nós com \texttt{malloc}, que faz parte da inserção;
+    \item \textbf{busca}: o laço que realiza as $n$ buscas do vetor de buscas na árvore já construída;
+    \item \textbf{remoção} (bônus): os laços que removem as $n$ chaves, na ordem do vetor de remoção, até a árvore ficar vazia. A remoção é medida em duas metades, e o tempo registrado é a soma delas, para que a validação no meio do processo fique fora da medição.
+\end{alineas}
+
+Ficam fora dos intervalos a geração dos vetores, o cálculo da altura, a leitura do contador de rotações, as validações e a liberação da memória da árvore.
+
+As medições são feitas em lote, isto é, mede-se o tempo total das $n$ operações, porque uma única inserção ou busca leva de dezenas a centenas de nanossegundos, valor próximo da resolução e do custo da própria chamada a \texttt{clock\_gettime()}. Medindo o lote, esse custo fixo se torna desprezível diante do tempo total.
+
+No laço de busca, o resultado de cada chamada é somado a um contador de chaves encontradas, que é comparado com $n$ após a medição. Isso impede que o compilador descarte as chamadas por considerar o resultado não utilizado e, ao mesmo tempo, confirma que todas as buscas encontraram a chave.
 
 \section{Coleta e organização dos dados}
 \label{sec:coleta}
 
 Para cada combinação de árvore, cenário e tamanho $n \in \{\num{1000},\allowbreak \num{2000},\allowbreak \num{5000},\allowbreak \num{10000},\allowbreak \num{20000},\allowbreak \num{50000},\allowbreak \num{100000},\allowbreak \num{200000},\allowbreak \num{500000},\allowbreak \num{1000000}\}$, foram realizadas 50 repetições.
 
-\pendente{ordem dos laços, datas das execuções, caminho e formato dos arquivos CSV (campos de cada linha).}
+Os laços do \texttt{main.c} percorrem, do mais externo para o mais interno, o cenário, o tamanho $n$, a repetição e a árvore. Para cada combinação de cenário e tamanho, os vetores são alocados uma vez e reutilizados nas 50 repetições, e cada repetição gera novos vetores e executa as duas árvores. O experimento completo foi executado uma única vez, em 30 de novembro de 2026, entre aproximadamente 12h51 e 12h59, sem interrupções.
+
+Os resultados de cada combinação de árvore, cenário e tamanho são gravados em um arquivo CSV próprio, no caminho \texttt{resultados/<arvore>/<cenario>/<n>.csv}, por exemplo \texttt{resultados/avl/aleatorio/1000000.csv}, com o número de chaves preenchido com zeros à esquerda para manter a ordem dos arquivos. Cada arquivo tem um cabeçalho e uma linha por repetição, com os campos do \autoref{quadro:csv}. Os tempos são gravados em segundos, com nove casas decimais.
+
+\begin{quadro}[htbp]
+    \caption{Campos dos arquivos CSV gerados pelo programa de medição}
+    \label{quadro:csv}
+    \centering
+    \small
+    \begin{tabular}{|l|p{10cm}|}
+        \hline
+        \textbf{Campo} & \textbf{Conteúdo} \\ \hline
+        \texttt{arvore} & \texttt{avl} ou \texttt{rb} \\ \hline
+        \texttt{cenario} & \texttt{crescente}, \texttt{decrescente} ou \texttt{aleatorio} \\ \hline
+        \texttt{n} & número de chaves \\ \hline
+        \texttt{repeticao} & número da repetição, de 1 a 50 \\ \hline
+        \texttt{tempo\_construcao\_s} & tempo de construção, em segundos \\ \hline
+        \texttt{tempo\_busca\_s} & tempo das $n$ buscas, em segundos \\ \hline
+        \texttt{altura} & altura da árvore após a construção, em arestas \\ \hline
+        \texttt{rotacoes} & rotações realizadas durante a construção \\ \hline
+        \texttt{tempo\_remocao\_s} & tempo da remoção das $n$ chaves, em segundos (bônus) \\ \hline
+        \texttt{rotacoes\_remocao} & rotações realizadas durante a remoção (bônus) \\ \hline
+    \end{tabular}
+    \fonte{Elaborado pelo autor (2026).}
+\end{quadro}
 
 \section{Análise estatística}
 \label{sec:estatistica}
 
-\pendente{ferramentas utilizadas \cite{mckinney2010,harris2020,virtanen2020,hunter2007} e programas do projeto (\texttt{analise.py}, \texttt{docs/gerar\_recursos.py}).}
+A análise foi feita em Python, com as bibliotecas pandas \cite{mckinney2010}, para ler e agrupar os dados, NumPy \cite{harris2020}, para os cálculos numéricos, SciPy \cite{virtanen2020}, para o quantil da distribuição $t$ de Student e as regressões, e Matplotlib \cite{hunter2007}, para os gráficos, nas versões do \autoref{quadro:ambiente}. São dois programas:
+
+\begin{alineas}
+    \item \texttt{analise.py}, na raiz do projeto, lê os \num{60} arquivos de \texttt{resultados/}, converte os tempos para milissegundos, calcula as estatísticas de cada combinação de árvore, cenário e $n$ e as regressões e grava os resultados em \texttt{dados/estatisticas.csv}, \texttt{dados/regressao\_construcao.csv} e \texttt{dados/regressao\_altura.csv};
+    \item \texttt{docs/gerar\_recursos.py} lê esses arquivos e gera as tabelas, em \LaTeX{}, e os gráficos, em PDF, incluídos neste relatório.
+\end{alineas}
+
+Os gráficos usam escala logarítmica no eixo de $n$, porque os tamanhos variam de \num{1000} a \num{1000000}, e também no eixo dos tempos e das rotações, que crescem na mesma proporção.
 
 Para cada combinação, com $r$ repetições e tempos $t_1, \ldots, t_r$, são calculados a média $\bar{t}$, o desvio padrão amostral $s$, os valores mínimo e máximo e o intervalo de confiança de 95\,\% para a média, dado pela \autoref{eq:ic}, com a distribuição $t$ de Student \cite{montgomery2016}:
 
@@ -370,19 +462,21 @@ Com $r = 50$ repetições, o quantil é $t_{0{,}975;\,49} \approx 2{,}0096$. Par
 Foram ajustados, por mínimos quadrados, dois modelos às médias:
 
 \begin{alineas}
-    \item \textbf{tempo de construção em função de $n$}: $T(n) = a \, n \log_2 n + b$, comparado com \pendente{modelos alternativos, ex.: linear}, avaliando o coeficiente de determinação $R^2$;
+    \item \textbf{tempo de construção em função de $n$}: $T(n) = a \, n \log_2 n + b$, comparado com o modelo linear $T(n) = a \, n + b$, avaliando o coeficiente de determinação $R^2$;
     \item \textbf{altura em função de $n$}: $h(n) = a \log_2 n + b$, para comparar o coeficiente $a$ com os limites teóricos de aproximadamente $1{,}44$ para a AVL e $2$ para a Rubro-Negra.
 \end{alineas}
 
-\pendente{função utilizada para o ajuste e detalhes do procedimento.}
+Os dois modelos são lineares nos coeficientes $a$ e $b$. Por isso, o ajuste foi feito com a função \texttt{scipy.stats.linregress} sobre a variável transformada: $x = n \log_2 n$ ou $x = n$ para o tempo de construção e $x = \log_2 n$ para a altura. Cada ajuste usa os dez pontos $(n, \text{média})$ de uma árvore em um cenário, totalizando seis ajustes por modelo. O coeficiente de determinação é $R^2 = r^2$, em que $r$ é o coeficiente de correlação de Pearson devolvido pela função. Os ajustes são feitos na escala original, sem pesos, de modo que os maiores valores de $n$ têm maior influência sobre os coeficientes.
 
 % ═══════════════════════════════════════════════════
 \chapter{Resultados}
 \label{cap:resultados}
 
-Este capítulo apresenta os dados coletados, sem interpretação. Todos os tempos estão em milissegundos.
+Este capítulo apresenta os dados coletados, sem interpretação. Todos os tempos estão em milissegundos. Cada valor foi calculado sobre as 50 repetições da combinação de árvore, cenário e tamanho, conforme a \autoref{sec:estatistica}.
 
 \section{Tempo de construção}
+
+As tabelas \ref{tab:constr-avl-crescente} a \ref{tab:constr-rb-aleatorio} apresentam as estatísticas do tempo total de inserção das $n$ chaves em uma árvore inicialmente vazia.
 
 \tabela{AVL, inserção crescente: tempo de construção (ms)}{tab:constr-avl-crescente}{tabelas/construcao_avl_crescente.tex}
 \tabela{AVL, inserção decrescente: tempo de construção (ms)}{tab:constr-avl-decrescente}{tabelas/construcao_avl_decrescente.tex}
@@ -393,6 +487,8 @@ Este capítulo apresenta os dados coletados, sem interpretação. Todos os tempo
 
 \section{Tempo de busca}
 
+As tabelas \ref{tab:busca-avl-crescente} a \ref{tab:busca-rb-aleatorio} apresentam as estatísticas do tempo total das $n$ buscas de chaves existentes, realizadas na árvore construída em cada cenário.
+
 \tabela{AVL, inserção crescente: tempo de busca (ms)}{tab:busca-avl-crescente}{tabelas/busca_avl_crescente.tex}
 \tabela{AVL, inserção decrescente: tempo de busca (ms)}{tab:busca-avl-decrescente}{tabelas/busca_avl_decrescente.tex}
 \tabela{AVL, inserção aleatória: tempo de busca (ms)}{tab:busca-avl-aleatorio}{tabelas/busca_avl_aleatorio.tex}
@@ -402,13 +498,15 @@ Este capítulo apresenta os dados coletados, sem interpretação. Todos os tempo
 
 \section{Altura e número de rotações}
 
+As tabelas \ref{tab:alt-rot-crescente} a \ref{tab:alt-rot-aleatorio} apresentam a altura média, em arestas, e o número médio de rotações realizadas durante a construção. Nos cenários crescente e decrescente, a altura e o número de rotações foram iguais nas 50 repetições de cada combinação (valor mínimo igual ao máximo), e por isso aparecem sem casas decimais.
+
 \tabela{Inserção crescente: altura média e número médio de rotações}{tab:alt-rot-crescente}{tabelas/altura_rotacoes_crescente.tex}
 \tabela{Inserção decrescente: altura média e número médio de rotações}{tab:alt-rot-decrescente}{tabelas/altura_rotacoes_decrescente.tex}
 \tabela{Inserção aleatória: altura média e número médio de rotações}{tab:alt-rot-aleatorio}{tabelas/altura_rotacoes_aleatorio.tex}
 
 \section{Gráficos comparativos}
 
-Os gráficos de tempo trazem barras de erro correspondentes ao intervalo de confiança de 95\,\%.
+As figuras desta seção comparam as duas árvores em cada cenário e métrica. Os gráficos de tempo trazem barras de erro correspondentes ao intervalo de confiança de 95\,\%. O eixo de $n$ está em escala logarítmica em todos os gráficos, e o eixo vertical também está em escala logarítmica nos gráficos de tempo e de rotações.
 
 \subsection{Tempo de construção}
 \figura{Tempo médio de construção, inserção crescente}{fig:constr-crescente}{figuras/construcao_crescente.pdf}
@@ -433,7 +531,14 @@ Os gráficos de tempo trazem barras de erro correspondentes ao intervalo de conf
 \section{Remoção (bônus)}
 \label{sec:res-remocao}
 
-\pendente{se o bônus for feito: tabelas e gráficos do tempo total e do número de rotações para remover todas as $n$ chaves em ordem aleatória, nas duas árvores. Caso contrário, remover esta seção.}
+Em cada repetição, após as buscas, as $n$ chaves foram removidas da árvore construída no cenário, na ordem de um vetor de remoção aleatório, igual para as duas árvores, até a árvore ficar vazia (\autoref{sec:buscas}). As tabelas \ref{tab:remocao-crescente} a \ref{tab:remocao-aleatorio} apresentam o tempo médio total da remoção, com a meia-largura do intervalo de confiança de 95\,\%, e o número médio de rotações realizadas durante a remoção. As figuras \ref{fig:remocao-tempo} e \ref{fig:remocao-rotacoes} comparam as duas árvores nos três cenários. A validação executada na metade e no final das remoções teve sucesso em todas as repetições (\autoref{sec:validacao}).
+
+\tabela{Remoção de todas as chaves em ordem aleatória, árvore construída por inserção crescente}{tab:remocao-crescente}{tabelas/remocao_crescente.tex}
+\tabela{Remoção de todas as chaves em ordem aleatória, árvore construída por inserção decrescente}{tab:remocao-decrescente}{tabelas/remocao_decrescente.tex}
+\tabela{Remoção de todas as chaves em ordem aleatória, árvore construída por inserção aleatória}{tab:remocao-aleatorio}{tabelas/remocao_aleatorio.tex}
+
+\figura{Tempo médio de remoção de todas as chaves, por cenário de construção}{fig:remocao-tempo}{figuras/remocao_tempo.pdf}
+\figura{Número médio de rotações na remoção de todas as chaves, por cenário de construção}{fig:remocao-rotacoes}{figuras/remocao_rotacoes.pdf}
 
 % ═══════════════════════════════════════════════════
 \chapter{Análise}
